@@ -407,7 +407,7 @@ layout:
 | 主色/侧栏 | 侧栏 `#2C3E50` 深色 | `--c-primary:#2C3E50` + `--c-primary-deep:#22303F` | 白底 `w-64` 侧栏 + `blue-500` 强调（说明书 §13.4 明示分歧） |
 | 强调 | `#EFA47F → #E67E22` 渐变 | `--c-accent:#EFA47F` / `--c-accent-deep:#E67E22`（同值） | 未记录 |
 | 状态色 | `#1ABC9C`/`#F39C12`/`#E74C3C`/`#3498DB` | `#27AE60`/`#F2994A`/`#EB5757`/`#56CCF2`（**不同**） | 未记录 |
-| 卡片半径 | 卡片 12px、按钮/输入 8px（4 / 6 / 8 / 10 / 12 / 14 分层） | 单一 `--radius:10px`（卡片也 10px，**与原型 12px 不同**；按钮又写作 8px 字面值） | Shadcn 默认 |
+| 卡片半径 | 卡片 12px、按钮/输入 8px（4 / 6 / 8 / 10 / 12 / 14 分层） | Vue 侧收敛中（owner 裁定 2026-12-25，方案 A 以原型为准、前缀统一 `--rc-*`）：`.modal-box` 12px 与 `.login-card` 14px 分属 `--rc-radius-lg` / `--rc-radius-xl`，与 token 刻度一致，无冲突（已核实 code 工作区 `global.css` 第 374 / 406 行） | Shadcn 默认 |
 | 卡片阴影 | **无阴影**（层次靠 `#E8ECF1` 发丝描边 + 底色差；阴影仅限抽屉 / 登录卡 / 索引卡 hover） | `.card` 挂 `--shadow: 0 1px 3px rgba(44,62,80,.06), 0 4px 14px rgba(44,62,80,.06)` 双层投影（**不同**） | 未记录 |
 | Token 命名 | `--rc-*`（tokens.css） | `--c-*`（global.css）——**前缀不同**，收敛时须先统一命名，否则两侧文档互相指不到对方 | 未记录 |
 | 字体栈 | PingFang SC, Microsoft YaHei | + Segoe UI（多一层） | 未记录 |
@@ -417,7 +417,7 @@ layout:
 结论与建议：
 
 1. **`app-vue/src/styles/global.css` 是本 worktree 里唯一成体系的 token 源**（`--sidebar-w`、`--c-*`、`--radius`、`--shadow`、`--ease`），且比原型多出了骨架屏 shimmer、路由 fade、modal/toast 进入动画、`prefers-reduced-motion`、toast、分页 current 态、空态等**原型没有的组件态**。本文的组件章节已并入这些状态。
-2. **状态色、卡片半径与阴影必须一并收敛，且先统一 token 前缀（`--rc-*` vs `--c-*`）**：状态色二选一（原型值更饱和、对比更高，更适合密集徽章；`global.css` 值更接近常见 Flat-UI 语义）；卡片半径建议统一到 12px（原型/AGENTS.md 基线值）；阴影策略必须裁定——原型是「只有浮起的东西才有影」，`global.css` 给所有 `.card` 挂投影，照抄任何一侧前必须先定夺。裁定权在 owner；裁定前本文 YAML 沿用原型值，因为原型是说明书 §13.4 点名的视觉基线。
+2. **状态色、卡片半径与阴影必须一并收敛，且先统一 token 前缀（`--rc-*` vs `--c-*`）**。**owner 裁定（2026-12-25）：方案 A，以 `docs/ui` 原型为准**——状态色取原型值（`#1ABC9C` / `#F39C12` / `#E74C3C` / `#3498DB`，更饱和、对比更高，适合密集徽章）；卡片半径 12px；阴影策略「只有浮起来的东西才有影」；前缀统一 `--rc-*`，Vue 侧 `global.css` 直接改名引用、不加映射层。Vue 侧收敛由 code 工作区 worker 执行，完成后与本文 YAML 互检。
 3. **`app-vue` 目前不是可运行的前端**：`src/main.ts` 导入 `./router`，但 `src/router/` 不存在；`src/` 下无 `pages/`、无布局组件。也就是说 Vue 侧只落地了 token、权限定义（`services/permissions/defs.ts` 的 56 编码，与说明书 §5.5 一致）、权限 store（`store.ts`）与 `v-perm` 指令（`directives/perm.ts`）。想让它承接本设计系统，缺的是 router + DashboardLayout + 各模块页面。
 4. **与平台真实前端（React + Tailwind，白侧栏 + blue-500）的分歧不在本期统一**（说明书 §13.4 已声明）。如果后续要统一，需同时改这份 DESIGN.md 的 YAML 与原型/React 两侧——三者必须一起改。
 

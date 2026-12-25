@@ -41,7 +41,7 @@
 | 索引卡 hover | `--rc-shadow-card-hover` | 放大 2px + 阴影 |
 | 按钮 primary hover | `--rc-shadow-btn-hover` | `0 4px 14px rgba(230,126,34,.35)` |
 
-> **裁定待定**：弹窗圆角（modal.radius）——12px 还是 14px？请owner终审。
+> 已核实（owner 裁定 2026-12-25）：Vue 侧 `.modal-box` 12px 归 `--rc-radius-lg`，`.login-card` 14px 归 `--rc-radius-xl`，与 token 刻度一致，无冲突（code 工作区 `global.css` 第 374 / 406 行）。
 
 ## 4. 焦点状态
 
@@ -82,8 +82,6 @@
 
 ## 8. 前缀收敛
 
-**最终**：`--rc-*` 为唯一 token 前缀。
+**最终**：`--rc-*` 为唯一 token 前缀（owner 裁定 2026-12-25）。
 
-global.css 收敛时可：
-- 方案①：全改为 `--rc-*`
-- 方案②：保留旧前缀加映射层（不推荐，增加维护成本）
+global.css 收敛动作：**全改为 `--rc-*`（方案①直接改名引用，不加映射层）**。
