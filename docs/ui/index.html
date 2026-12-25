@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>原型索引 — 融创Agent平台 V3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #F5F6FA;
+            color: #2C3E50;
+            padding: 48px 8%;
+            font-size: 14px
+        }
+
+        h1 {
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        h1 .dot {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #EFA47F, #E67E22);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px
+        }
+
+        .sub {
+            color: #7F8C8D;
+            margin: 10px 0 30px;
+            font-size: 13px;
+            line-height: 1.8
+        }
+
+        .meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px
+        }
+
+        .meta span {
+            background: #fff;
+            border: 1px solid #E8ECF1;
+            border-radius: 14px;
+            padding: 3px 12px;
+            font-size: 12px;
+            color: #5D6D7E
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:repeat(3, 1fr);
+            gap: 16px
+        }
+
+        a.card {
+            display: block;
+            background: #fff;
+            border: 1px solid #E8ECF1;
+            border-radius: 12px;
+            padding: 20px;
+            text-decoration: none;
+            color: inherit;
+            transition: .15s
+        }
+
+        a.card:hover {
+            border-color: #EFA47F;
+            box-shadow: 0 6px 18px rgba(239, 164, 127, .18);
+            transform: translateY(-2px)
+        }
+
+        .card .no {
+            font-size: 11px;
+            color: #B05C2A;
+            background: #FDF2E9;
+            border-radius: 4px;
+            padding: 2px 8px
+        }
+
+        .card .t {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 0 6px
+        }
+
+        .card .d {
+            font-size: 12.5px;
+            color: #7F8C8D;
+            line-height: 1.7
+        }
+
+        .note {
+            margin-top: 34px;
+            background: #FFF9F4;
+            border: 1px solid #F5DCC8;
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-size: 13px;
+            color: #8A6D53;
+            line-height: 1.9
+        }
+    </style>
+</head>
+<body>
+<h1>
+    <div class="dot">融</div>
+    融创Agent平台 · UI 原型索引（V3 基线）
+</h1>
+<div class="sub">基于 <b>docs/prd/PROJECT_SPEC_V3.md</b> 生成的静态 HTML 原型。视觉体系：侧边栏 240px
+    · 原色 <b>#2C3E50</b> · 强调色 <b>#EFA47F</b>。所有页面可独立打开，共享同一套导航与配色。
+</div>
+<div class="meta">
+    <span>React 19 前端</span><span>FastAPI 后端 · 76 条路由</span><span>RBAC 授权迭代（V2）</span><span>56 个权限编码</span>
+</div>
+<div class="grid">
+    <a class="card" href="v0_login.html"><span class="no">v0 · /login</span>
+        <div class="t">登录页</div>
+        <div class="d">验证码 + 账号密码登录，三档演示账号提示（admin / operator / viewer）</div>
+    </a>
+    <a class="card" href="v1_dashboard.html"><span class="no">v1 · /</span>
+        <div class="t">工作台</div>
+        <div class="d">数据大盘：核心指标卡、调用趋势、Agent 排行、告警提醒</div>
+    </a>
+    <a class="card" href="v2_agents.html"><span class="no">v2 · /agents</span>
+        <div class="t">Agent 管理</div>
+        <div class="d">列表、详情抽屉、启停/发布/回滚、对话调试面板</div>
+    </a>
+    <a class="card" href="v3_models.html"><span class="no">v3 · /models</span>
+        <div class="t">模型与供应商</div>
+        <div class="d">模型 CRUD、供应商接入与连接测试（Tab 切换）</div>
+    </a>
+    <a class="card" href="v4_prompts.html"><span class="no">v4 · /prompts</span>
+        <div class="t">Prompt 管理</div>
+        <div class="d">Prompt 列表、版本历史、发布与回滚</div>
+    </a>
+    <a class="card" href="v5_knowledge.html"><span class="no">v5 · /knowledge</span>
+        <div class="t">知识库（RAG）</div>
+        <div class="d">知识库列表、文档管理、分段预览、检索测试</div>
+    </a>
+    <a class="card" href="v6_tools.html"><span class="no">v6 · /tools</span>
+        <div class="t">工具管理</div>
+        <div class="d">工具注册、启停、参数定义、测试调用</div>
+    </a>
+    <a class="card" href="v7_conversations.html"><span class="no">v7 · /conversations</span>
+        <div class="t">对话日志</div>
+        <div class="d">会话列表与链路 Trace（Mock 页面，后端未实现）</div>
+    </a>
+    <a class="card" href="v8_analytics.html"><span class="no">v8 · /analytics</span>
+        <div class="t">数据统计</div>
+        <div class="d">用量、费用与效果评估（Mock 页面，后端未实现）</div>
+    </a>
+    <a class="card" href="v9_system.html"><span class="no">v9 · /system</span>
+        <div class="t">系统管理（RBAC）</div>
+        <div class="d">用户 / 角色 / 权限、角色-权限矩阵、56 权限编码清单</div>
+    </a>
+</div>
+<div class="note">
+    <b>权限视角说明（V3 §5.7 / §6.8）</b>：admin（超管）全部菜单与按钮可见；operator 含全部业务模块权限（无
+    agent:delete）+ 系统三件套只读；viewer 仅各模块只读 + 系统三件套只读。对话日志、数据统计与系统管理扩展页（API
+    Key / 审计 / 告警 / 系统设置）本期不接权限，任意登录用户可见。各列表页中标注 <b>🔒 perm</b>
+    的按钮表示需对应权限编码（如 agent:create）才渲染，无权限时隐藏而非禁用。
+</div>
+</body>
+</html>

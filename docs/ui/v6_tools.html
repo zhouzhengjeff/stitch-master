@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>工具管理 — 融创Agent平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F5F6FA;color:#2C3E50;font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#2C3E50;color:#ECF0F1;display:flex;flex-direction:column}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #3A4D62}
+.brand .dot{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand span{font-size:15px;font-weight:600}
+.nav{flex:1;overflow-y:auto;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;color:#AAB8C6;text-decoration:none;font-size:13.5px;transition:.15s}
+.nav-item:hover,.nav-item.active{background:#3A4D62;color:#fff}
+.nav-item i{width:20px;text-align:center;font-size:16px;font-style:normal}
+.nav-group{margin-top:18px;padding-top:14px;border-top:1px solid #3A4D62}
+.nav-group label{font-size:11px;color:#6C8193;text-transform:uppercase;padding:0 14px;margin-bottom:8px;letter-spacing:.5px}
+.user-bar{padding:14px 16px;border-top:1px solid #3A4D62;display:flex;align-items:center;gap:10px}
+.user-bar .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.user-bar .info{flex:1;min-width:0}
+.user-bar .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bar .role{font-size:11px;color:#7F9AB8}
+.main{flex:1;display:flex;flex-direction:column}
+.header{height:60px;background:#fff;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.header h1{font-size:20px;font-weight:600}
+.breadcrumb{font-size:12px;color:#7F8C8D}
+.content{flex:1;padding:28px;overflow-y:auto}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.search-box{flex:1;max-width:360px;position:relative}
+.search-box input{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px 0 40px;font-size:13.5px;outline:none}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#95A5A6;font-style:normal;font-size:14px}
+.btn{height:38px;border:none;border-radius:8px;padding:0 20px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff}
+.btn-secondary{background:#fff;border:1px solid #D5DBE3;color:#2C3E50}
+.btn-secondary:hover{border-color:#EFA47F;color:#E67E22}
+.btn-ghost{background:transparent;color:#5D6D7E;border:1px solid transparent}
+.btn-ghost:hover{background:#F0F2F5}
+.btn-danger{background:#fff;border:1px solid #FADBD8;color:#E74C3C}
+.btn-danger:hover{background:#FDEDEC}
+.table-wrap{background:#fff;border:1px solid #E8ECF1;border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #F0F2F5}
+th{background:#FAFBFC;color:#5D6D7E;font-weight:600;font-size:12px;white-space:nowrap}
+tbody tr:hover{background:#FAFBFC}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:500}
+.badge-on{background:#E8F8F5;color:#1ABC9C}
+.badge-off{background:#F5F6FA;color:#7F8C8D}
+.badge-http{background:#EBF5FB;color:#3498DB}
+.badge-func{background:#E8F8F5;color:#1ABC9C}
+.badge-mcp{background:#FEF9E7;color:#F39C12}
+.ops{display:flex;gap:6px}
+.ops button{width:30px;height:30px;border:none;background:transparent;color:#7F8C8D;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ops button:hover{background:#F0F2F5;color:#2C3E50}
+.ops button.disabled{opacity:.4;cursor:not-allowed}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
+.pagination button{height:32px;min-width:32px;border:1px solid #D5DBE3;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:#2C3E50}
+.pagination button:hover:not(:disabled){border-color:#EFA47F;color:#E67E22}
+.pagination button.active{background:#EFA47F;border-color:#EFA47F;color:#fff}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.drawer{position:fixed;top:0;right:-600px;width:600px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(44,62,80,.12);z-index:1000;transition:right .3s ease;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.drawer-head{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #E8ECF1}
+.drawer-head h3{font-size:16px;font-weight:600}
+.drawer-close{width:36px;height:36px;border:none;background:transparent;color:#95A5A6;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.drawer-close:hover{background:#F0F2F5;color:#2C3E50}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.drawer-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #E8ECF1;padding-bottom:4px}
+.drawer-tab{padding:8px 16px;font-size:13px;color:#7F8C8D;border:none;background:transparent;cursor:pointer;border-radius:6px 6px 0 0;font-weight:500}
+.drawer-tab.active{color:#EFA47F;border-bottom:2px solid #EFA47F;margin-bottom:-1px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:#5D6D7E;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px;font-size:13.5px;outline:none;background:#fff}
+.field textarea{height:100px;resize:vertical;padding:10px 12px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.field .hint{font-size:12px;color:#95A5A6;margin-top:4px}
+.field-row{display:flex;gap:12px}
+.field-row .field{flex:1}
+.section-title{font-size:14px;font-weight:600;margin:20px 0 12px;color:#2C3E50;display:flex;align-items:center;gap:8px}
+.param-list{display:flex;flex-direction:column;gap:10px}
+.param-item{display:flex;gap:8px;align-items:center;padding:10px;background:#FAFBFC;border:1px solid #E8ECF1;border-radius:8px}
+.param-item input{flex:1;height:36px;border:1px solid #D5DBE3;border-radius:6px;padding:0 10px;font-size:13px}
+.param-item select{height:36px;border:1px solid #D5DBE3;border-radius:6px;padding:0 10px;font-size:13px;background:#fff;min-width:100px}
+.param-item button{width:30px;height:30px;border:none;background:#FADBD8;color:#E74C3C;border-radius:6px;cursor:pointer}
+.test-panel{background:#FAFBFC;border:1px solid #E8ECF1;border-radius:8px;padding:16px;margin-top:12px}
+.test-panel .result{background:#fff;border:1px solid #E8ECF1;border-radius:6px;padding:12px;margin-top:12px;font-family:monospace;font-size:12.5px;white-space:pre-wrap;max-height:300px;overflow:auto}
+.overlay{position:fixed;inset:0;background:rgba(44,62,80,.45);z-index:999;opacity:0;visibility:hidden;transition:.2s}
+.overlay.open{opacity:1;visibility:visible}
+.modal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(44,62,80,.5);opacity:0;visibility:hidden;transition:.2s}
+.modal.open{opacity:1;visibility:visible}
+.modal-box{width:100%;max-width:480px;background:#fff;border-radius:12px;padding:24px;transform:translateY(-20px);transition:.2s}
+.modal.open .modal-box{transform:translateY(0)}
+.modal-box h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.modal-box p{color:#7F8C8D;font-size:13.5px;margin-bottom:20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="dot">融</div><span>融创Agent平台</span></div>
+    <nav class="nav">
+      <a class="nav-item" href="v1_dashboard.html"><i>📊</i><span>工作台</span></a>
+      <a class="nav-item" href="v2_agents.html"><i>🤖</i><span>Agent 管理</span></a>
+      <a class="nav-item" href="v3_models.html"><i>🧠</i><span>模型管理</span></a>
+      <a class="nav-item" href="v4_prompts.html"><i>💬</i><span>Prompt 管理</span></a>
+      <a class="nav-item" href="v5_knowledge.html"><i>📚</i><span>知识库</span></a>
+      <a class="nav-item active" href="v6_tools.html"><i>🔧</i><span>工具管理</span></a>
+      <div class="nav-group"><label>日志与统计</label>
+        <a class="nav-item" href="v7_conversations.html"><i>💭</i><span>对话日志</span></a>
+        <a class="nav-item" href="v8_analytics.html"><i>📈</i><span>数据统计</span></a>
+      </div>
+      <div class="nav-group"><label>系统管理</label>
+        <a class="nav-item" href="v9_system.html"><i>👥</i><span>用户管理</span></a>
+        <a class="nav-item" href="v9_system.html#roles"><i>🎭</i><span>角色管理</span></a>
+        <a class="nav-item" href="v9_system.html#perms"><i>🔐</i><span>权限管理</span></a>
+        <a class="nav-item" href="v9_system.html#api-keys"><i>🔑</i><span>API Key</span></a>
+        <a class="nav-item" href="v9_system.html#audit"><i>📋</i><span>审计日志</span></a>
+        <a class="nav-item" href="v9_system.html#alerts"><i>🚨</i><span>告警规则</span></a>
+        <a class="nav-item" href="v9_system.html#settings"><i>⚙️</i><span>系统设置</span></a>
+      </div>
+    </nav>
+    <div class="user-bar"><div class="avatar">A</div><div class="info"><div class="name">admin（超管）</div><div class="role">admin · is_superuser</div></div></div>
+  </aside>
+  <div class="main">
+    <header class="header"><h1>工具管理</h1><div class="breadcrumb"><span>首页</span> / 工具管理</div></header>
+    <main class="content">
+      <div class="toolbar">
+        <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索名称、类型、描述..."></div>
+        <button class="btn btn-primary" onclick="openDrawer('create')"><span>+</span> 注册工具 <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 tool:create</span></button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th style="width:48px">#</th><th>名称</th><th>类型</th><th>描述</th><th>状态</th><th>7日调用</th><th>成功率</th><th>平均延迟</th><th style="width:160px">操作</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>query_order_status</strong><br><span style="font-size:11px;color:#95A5A6">查询订单状态，支持按订单号/手机号/用户ID</span></td><td><span class="badge badge-http">HTTP API</span></td><td>ERP 订单系统查询接口</td><td><span class="badge badge-on">启用</span></td><td>12,450</td><td>99.2%</td><td>245ms</td><td class="ops"><button onclick="openDrawer('detail',1)">👁</button><button onclick="openDrawer('edit',1)" class="perm-btn" data-perm="tool:update">✏️</button><button onclick="openDrawer('test',1)" class="perm-btn" data-perm="tool:test">🧪</button><button class="perm-btn" data-perm="tool:enable" onclick="toggleTool(1,false)">⏹️</button><button class="perm-btn" data-perm="tool:delete" onclick="confirmDel(1)">🗑</button></td></tr>
+            <tr><td>2</td><td><strong>create_ticket</strong><br><span style="font-size:11px;color:#95A5A6">创建售后工单，自动分派至对应客服组</span></td><td><span class="badge badge-http">HTTP API</span></td><td>工单系统创建接口</td><td><span class="badge badge-on">启用</span></td><td>8,210</td><td>98.7%</td><td>312ms</td><td class="ops"><button onclick="openDrawer('detail',2)">👁</button><button onclick="openDrawer('edit',2)" class="perm-btn" data-perm="tool:update">✏️</button><button onclick="openDrawer('test',2)" class="perm-btn" data-perm="tool:test">🧪</button><button class="perm-btn" data-perm="tool:enable" onclick="toggleTool(2,false)">⏹️</button><button class="perm-btn" data-perm="tool:delete" onclick="confirmDel(2)">🗑</button></td></tr>
+            <tr><td>3</td><td><strong>search_faq</strong><br><span style="font-size:11px;color:#95A5A6">FAQ 语义搜索，返回匹配度最高的前 5 条</span></td><td><span class="badge badge-func">Function</span></td><td>内置函数，调用知识库检索</td><td><span class="badge badge-on">启用</span></td><td>15,680</td><td>99.5%</td><td>187ms</td><td class="ops"><button onclick="openDrawer('detail',3)">👁</button><button onclick="openDrawer('edit',3)" class="perm-btn" data-perm="tool:update">✏️</button><button onclick="openDrawer('test',3)" class="perm-btn" data-perm="tool:test">🧪</button><button class="perm-btn" data-perm="tool:enable" onclick="toggleTool(3,false)">⏹️</button><button class="perm-btn" data-perm="tool:delete" onclick="confirmDel(3)">🗑</button></td></tr>
+            <tr><td>4</td><td><strong>handoff_human</strong><br><span style="font-size:11px;color:#95A5A6">转人工客服，含排队位置与预计等待时间</span></td><td><span class="badge badge-http">HTTP API</span></td><td>客服系统转接接口</td><td><span class="badge badge-on">启用</span></td><td>3,420</td><td>97.8%</td><td>425ms</td><td class="ops"><button onclick="openDrawer('detail',4)">👁</button><button onclick="openDrawer('edit',4)" class="perm-btn" data-perm="tool:update">✏️</button><button onclick="openDrawer('test',4)" class="perm-btn" data-perm="tool:test">🧪</button><button class="perm-btn" data-perm="tool:enable" onclick="toggleTool(4,false)">⏹️</button><button class="perm-btn" data-perm="tool:delete" onclick="confirmDel(4)">🗑</button></td></tr>
+            <tr><td>5</td><td><strong>get_weather</strong><br><span style="font-size:11px;color:#95A5A6">高德地图天气 API，支持实时/预报/生活指数</span></td><td><span class="badge badge-http">HTTP API</span></td><td>第三方天气服务</td><td><span class="badge badge-off">禁用</span></td><td>—</td><td>—</td><td>—</td><td class="ops"><button onclick="openDrawer('detail',5)">👁</button><button onclick="openDrawer('edit',5)" class="perm-btn" data-perm="tool:update">✏️</button><button onclick="openDrawer('test',5)" class="perm-btn disabled" data-perm="tool:test">🧪</button><button class="perm-btn" data-perm="tool:enable" onclick="toggleTool(5,true)">▶️</button><button class="perm-btn" data-perm="tool:delete" onclick="confirmDel(5)">🗑</button></td></tr>
+            <tr><td>6</td><td><strong>calculate_loan</strong><br><span style="font-size:11px;color:#95A5A6">房贷/车贷计算器，支持等额本息/等额本金</span></td><td><span class="badge badge-func">Function</span></td><td>本地计算函数</td><td><span class="badge badge-on">启用</span></td><td>2,150</td><td>100%</td><td>12ms</td><td class="ops"><button onclick="openDrawer('detail',6)">👁</button><button onclick="openDrawer('edit',6)" class="perm-btn" data-perm="tool:update">✏️</button><button onclick="openDrawer('test',6)" class="perm-btn" data-perm="tool:test">🧪</button><button class="perm-btn" data-perm="tool:enable" onclick="toggleTool(6,false)">⏹️</button><button class="perm-btn" data-perm="tool:delete" onclick="confirmDel(6)">🗑</button></td></tr>
+            <tr><td>7</td><td><strong>mcp_filesystem</strong><br><span style="font-size:11px;color:#95A5A6">MCP 文件系统服务器，读写本地文件</span></td><td><span class="badge badge-mcp">MCP</span></td><td>Model Context Protocol 标准工具</td><td><span class="badge badge-off">禁用</span></td><td>—</td><td>—</td><td>—</td><td class="ops"><button onclick="openDrawer('detail',7)">👁</button><button onclick="openDrawer('edit',7)" class="perm-btn" data-perm="tool:update">✏️</button><button onclick="openDrawer('test',7)" class="perm-btn disabled" data-perm="tool:test">🧪</button><button class="perm-btn" data-perm="tool:enable" onclick="toggleTool(7,true)">▶️</button><button class="perm-btn" data-perm="tool:delete" onclick="confirmDel(7)">🗑</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination"><button>◀</button><button class="active">1</button><button>2</button><span class="dots">...</span><button>4</button><button>▶</button><span style="margin-left:16px;color:#7F8C8D;font-size:13px">共 23 条</span></div>
+    </main>
+  </div>
+</div>
+
+<!-- 工具抽屉 -->
+<div class="drawer" id="toolDrawer">
+  <div class="drawer-head"><h3 id="toolDrawerTitle">注册工具</h3><button class="drawer-close" onclick="closeToolDrawer()">×</button></div>
+  <div class="drawer-body" id="toolDrawerBody"></div>
+</div>
+<div class="overlay" id="toolOverlay" onclick="closeToolDrawer()"></div>
+
+<!-- 删除确认 -->
+<div class="modal" id="delModal">
+  <div class="modal-box"><h3>确定删除该工具？</h3><p>删除后关联该工具的 Agent 将无法调用，请先检查依赖关系。</p><div class="modal-actions"><button class="btn btn-secondary" onclick="closeDelModal()">取消</button><button class="btn btn-danger" id="confirmDelBtn">删除</button></div></div>
+</div>
+
+<script>
+let delTarget=null;
+function openDrawer(mode,id) {
+  const body=document.getElementById('toolDrawerBody');
+  const title=document.getElementById('toolDrawerTitle');
+  const modes={create:'注册工具',detail:'工具详情',edit:'编辑工具',test:'测试工具'};
+  title.textContent = modes[mode];
+  if (mode==='create' || mode==='edit') {
+    body.innerHTML = `
+      <div class="field"><label>名称 <span style="color:#E74C3C">*</span></label><input ${id?'value="'+(id===1?'query_order_status':id===2?'create_ticket':id===3?'search_faq':id===4?'handoff_human':id===5?'get_weather':id===6?'calculate_loan':'mcp_filesystem')+'"':''} placeholder="唯一标识，如 query_order_status"></div>
+      <div class="field"><label>显示名称</label><input ${id?'value="'+(id===1?'订单状态查询':id===2?'创建工单':id===3?'FAQ 搜索':id===4?'转人工客服':id===5?'天气查询':id===6?'贷款计算器':'MCP 文件系统')+'"':''} placeholder="UI 显示用"></div>
+      <div class="field"><label>类型 <span style="color:#E74C3C">*</span></label><select id="toolType" onchange="toggleTypeFields()"><option value="http">HTTP API</option><option value="function">Function (内置函数)</option><option value="mcp">MCP 服务</option></select></div>
+      <div class="field"><label>描述</label><textarea placeholder="工具用途、适用场景...">${id===1?'ERP 订单系统查询接口':id===2?'工单系统创建接口':id===3?'内置函数，调用知识库检索':id===4?'客服系统转接接口':id===5?'第三方天气服务':id===6?'本地计算函数':'Model Context Protocol 标准工具'}</textarea></div>
+      <div id="httpFields" style="display:none">
+        <div class="section-title">HTTP API 配置</div>
+        <div class="field-row"><div class="field"><label>请求方法</label><select><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></div><div class="field"><label>超时(秒)</label><input type="number" value="30" min="5" max="120"></div></div>
+        <div class="field"><label>请求地址 <span style="color:#E74C3C">*</span></label><input placeholder="https://api.erp.com/v1/orders/{order_id}"></div>
+        <div class="field"><label>请求头 (JSON)</label><textarea class="json-editor">{"Authorization":"Bearer {{API_KEY}}","Content-Type":"application/json"}</textarea></div>
+        <div class="field"><label>参数定义 (JSON Schema)</label><textarea class="json-editor">{"type":"object","properties":{"order_id":{"type":"string","description":"订单号"},"phone":{"type":"string","description":"手机号(二选一)"},"user_id":{"type":"string","description":"用户ID(二选一)"}},"required":["order_id"]}</textarea></div>
+      </div>
+      <div id="funcFields" style="display:none">
+        <div class="section-title">Function 定义</div>
+        <div class="field"><label>函数名</label><input placeholder="与名称一致"></div>
+        <div class="field"><label>参数 Schema (JSON)</label><textarea class="json-editor">{"type":"object","properties":{"query":{"type":"string","description":"搜索关键词"},"top_k":{"type":"integer","default":5}},"required":["query"]}</textarea></div>
+        <div class="field"><label>返回 Schema (JSON)</label><textarea class="json-editor">{"type":"object","properties":{"results":{"type":"array","items":{"type":"object","properties":{"question":{"type":"string"},"answer":{"type":"string"},"score":{"type":"number"}}}}}</textarea></div>
+      </div>
+      <div id="mcpFields" style="display:none">
+        <div class="section-title">MCP 服务配置</div>
+        <div class="field"><label>服务端命令</label><input placeholder="npx -y @modelcontextprotocol/server-filesystem /allowed/path"></div>
+        <div class="field"><label>环境变量 (JSON)</label><textarea class="json-editor">{}</textarea></div>
+        <div class="field"><label>工具列表 (自动发现)</label><textarea class="json-editor" readonly>["read_file","write_file","list_directory","create_directory","delete_file"]</textarea></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid #E8ECF1"><button class="btn btn-secondary" onclick="closeToolDrawer()">取消</button><button class="btn btn-primary">${mode==='create'?'创建':'保存'}</button></div>
+    `;
+    // 默认显示 HTTP 字段
+    if(!id || mode==='create') document.getElementById('httpFields').style.display='block';
+    else if(id<=2 || id===4 || id===5 || id===7) document.getElementById('httpFields').style.display='block';
+    else if(id===3 || id===6) document.getElementById('funcFields').style.display='block';
+    // id===7 是 mcp
+    if(id===7) {document.getElementById('httpFields').style.display='none';document.getElementById('mcpFields').style.display='block';document.getElementById('toolType').value='mcp';}
+  } else if (mode==='detail') {
+    body.innerHTML = `
+      <div class="field"><label>名称</label><input value="query_order_status" readonly></div>
+      <div class="field"><label>显示名称</label><input value="订单状态查询" readonly></div>
+      <div class="field"><label>类型</label><input value="HTTP API" readonly></div>
+      <div class="field"><label>描述</label><textarea readonly style="height:60px">ERP 订单系统查询接口</textarea></div>
+      <div class="section-title">HTTP 配置</div>
+      <div class="field"><label>请求方法 / 地址</label><input value="GET https://api.erp.com/v1/orders/{order_id}" readonly></div>
+      <div class="field"><label>参数 Schema</label><textarea class="json-editor" readonly>{"type":"object","properties":{"order_id":{"type":"string","description":"订单号"},"phone":{"type":"string","description":"手机号(二选一)"},"user_id":{"type":"string","description":"用户ID(二选一)"}},"required":["order_id"]}</textarea></div>
+      <div class="field"><label>7日统计</label><input value="调用: 12,450 | 成功率: 99.2% | 平均延迟: 245ms" readonly></div>
+    `;
+  } else if (mode==='test') {
+    const names={1:'query_order_status',2:'create_ticket',3:'search_faq',4:'handoff_human',5:'get_weather',6:'calculate_loan',7:'mcp_filesystem'};
+    body.innerHTML = `
+      <div class="field"><label>测试工具：${names[id]}</label></div>
+      <div class="section-title">测试参数 (JSON)</div>
+      <div class="field"><textarea id="testParams" class="json-editor" style="min-height:140px">${id===1?'{"order_id":"SO20261210001"}':id===2?'{"user_id":"U12345","issue_type":"退换货","description":"收到商品损坏，申请退款"}':id===3?'{"query":"如何申请退换货？","top_k":3}':id===4?'{"user_id":"U12345","reason":"投诉物流延迟"}':id===5?'{"city":"北京","type":"realtime"}':id===6?'{"loan_type":"mortgage","principal":3000000,"annual_rate":3.85,"years":30,"method":"equal_principal_interest"}':'{}'}</textarea></div>
+      <div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-primary" onclick="runTest(${id})">执行测试</button><button class="btn btn-secondary" onclick="closeToolDrawer()">关闭</button></div>
+      <div class="test-panel"><div id="testResult" style="display:none"><strong>执行结果：</strong><div class="result" id="testResultContent"></div></div></div>
+    `;
+  }
+  document.getElementById('toolDrawer').classList.add('open');
+  document.getElementById('toolOverlay').classList.add('open');
+}
+function closeToolDrawer() {document.getElementById('toolDrawer').classList.remove('open');document.getElementById('toolOverlay').classList.remove('open');}
+function toggleTypeFields() {
+  const t=document.getElementById('toolType').value;
+  document.getElementById('httpFields').style.display=t==='http'?'block':'none';
+  document.getElementById('funcFields').style.display=t==='function'?'block':'none';
+  document.getElementById('mcpFields').style.display=t==='mcp'?'block':'none';
+}
+function runTest(id) {
+  const params=document.getElementById('testParams').value;
+  const results={
+    1:`{"success":true,"data":{"order_id":"SO20261210001","status":"已发货","logistics":{"company":"顺丰速运","tracking_no":"SF1234567890","update_time":"2026-12-12 14:30"}}, "latency_ms":198}`,
+    2:`{"success":true,"data":{"ticket_id":"TK202612120042","queue_position":3,"estimated_wait_min":8}, "latency_ms":267}`,
+    3:`{"success":true,"data":{"results":[{"question":"如何申请退换货？","answer":"在订单详情页点击「申请售后」，选择退换货原因，上传凭证提交即可。客服将在 24 小时内处理。","score":0.94},{"question":"退货运费谁承担？","answer":"商品质量问题由商家承担；非质量问题由买家承担，具体以商品页面标注为准。","score":0.87},{"question":"售后处理时效是多久？","answer":"收到退货后 3 个工作日内完成质检，质检通过后 1-2 个工作日退款到原支付账户。","score":0.82}]}, "latency_ms":143}`,
+    4:`{"success":true,"data":{"session_id":"CS202612120156","agent_name":"李晓","queue_position":1,"estimated_wait_sec":45}, "latency_ms":389}`,
+    5:`{"success":true,"data":{"city":"北京","weather":"晴","temperature":2,"humidity":15,"wind":"西北风 3 级","update_time":"2026-12-12 15:00"}, "latency_ms":234}`,
+    6:`{"success":true,"data":{"monthly_payment":14078.52,"total_interest":2068267.2,"total_payment":5068267.2,"schedule":[{"month":1,"principal":5411.52,"interest":8667.0,"balance":2994588.48}]}, "latency_ms":8}`,
+    7:`{"success":false,"error":"MCP 服务未启动，请先在工具列表中启用该工具", "latency_ms":0}`
+  };
+  document.getElementById('testResult').style.display='block';
+  document.getElementById('testResultContent').textContent=results[id]||'{}';
+}
+function toggleTool(id,enable) {alert(`${enable?'启用':'禁用'}工具 ID: ${id}`);}
+function confirmDel(id){delTarget=id;document.getElementById('delModal').classList.add('open');}
+function closeDelModal(){document.getElementById('delModal').classList.remove('open');}
+document.getElementById('confirmDelBtn').onclick=()=>{alert(`已删除工具 ID: ${delTarget}`);closeDelModal();};
+document.querySelectorAll('.perm-btn').forEach(btn=>{btn.title=btn.title+' (需权限: '+btn.dataset.perm+')';});
+</script>
+</body>
+</html>

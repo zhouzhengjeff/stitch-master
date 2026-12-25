@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>知识库管理 — 融创Agent平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F5F6FA;color:#2C3E50;font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#2C3E50;color:#ECF0F1;display:flex;flex-direction:column}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #3A4D62}
+.brand .dot{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand span{font-size:15px;font-weight:600}
+.nav{flex:1;overflow-y:auto;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;color:#AAB8C6;text-decoration:none;font-size:13.5px;transition:.15s}
+.nav-item:hover,.nav-item.active{background:#3A4D62;color:#fff}
+.nav-item i{width:20px;text-align:center;font-size:16px;font-style:normal}
+.nav-group{margin-top:18px;padding-top:14px;border-top:1px solid #3A4D62}
+.nav-group label{font-size:11px;color:#6C8193;text-transform:uppercase;padding:0 14px;margin-bottom:8px;letter-spacing:.5px}
+.user-bar{padding:14px 16px;border-top:1px solid #3A4D62;display:flex;align-items:center;gap:10px}
+.user-bar .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.user-bar .info{flex:1;min-width:0}
+.user-bar .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bar .role{font-size:11px;color:#7F9AB8}
+.main{flex:1;display:flex;flex-direction:column}
+.header{height:60px;background:#fff;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.header h1{font-size:20px;font-weight:600}
+.breadcrumb{font-size:12px;color:#7F8C8D}
+.content{flex:1;padding:28px;overflow-y:auto}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid #E8ECF1;padding-bottom:4px}
+.tab{padding:10px 18px;font-size:13.5px;color:#7F8C8D;border:none;background:transparent;cursor:pointer;border-radius:6px 6px 0 0;font-weight:500}
+.tab.active{color:#EFA47F;border-bottom:2px solid #EFA47F;margin-bottom:-1px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.search-box{flex:1;max-width:360px;position:relative}
+.search-box input{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px 0 40px;font-size:13.5px;outline:none}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#95A5A6;font-style:normal;font-size:14px}
+.btn{height:38px;border:none;border-radius:8px;padding:0 20px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff}
+.btn-secondary{background:#fff;border:1px solid #D5DBE3;color:#2C3E50}
+.btn-secondary:hover{border-color:#EFA47F;color:#E67E22}
+.btn-ghost{background:transparent;color:#5D6D7E;border:1px solid transparent}
+.btn-ghost:hover{background:#F0F2F5}
+.btn-danger{background:#fff;border:1px solid #FADBD8;color:#E74C3C}
+.btn-danger:hover{background:#FDEDEC}
+.table-wrap{background:#fff;border:1px solid #E8ECF1;border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #F0F2F5}
+th{background:#FAFBFC;color:#5D6D7E;font-weight:600;font-size:12px;white-space:nowrap}
+tbody tr:hover{background:#FAFBFC}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:500}
+.badge-ok{background:#E8F8F5;color:#1ABC9C}
+.badge-pending{background:#FEF9E7;color:#F39C12}
+.badge-fail{background:#FADBD8;color:#E74C3C}
+.badge-proc{background:#EBF5FB;color:#3498DB}
+.ops{display:flex;gap:6px}
+.ops button{width:30px;height:30px;border:none;background:transparent;color:#7F8C8D;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ops button:hover{background:#F0F2F5;color:#2C3E50}
+.ops button.disabled{opacity:.4;cursor:not-allowed}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
+.pagination button{height:32px;min-width:32px;border:1px solid #D5DBE3;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:#2C3E50}
+.pagination button:hover:not(:disabled){border-color:#EFA47F;color:#E67E22}
+.pagination button.active{background:#EFA47F;border-color:#EFA47F;color:#fff}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.drawer{position:fixed;top:0;right:-600px;width:600px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(44,62,80,.12);z-index:1000;transition:right .3s ease;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.drawer-head{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #E8ECF1}
+.drawer-head h3{font-size:16px;font-weight:600}
+.drawer-close{width:36px;height:36px;border:none;background:transparent;color:#95A5A6;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.drawer-close:hover{background:#F0F2F5;color:#2C3E50}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.drawer-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #E8ECF1;padding-bottom:4px}
+.drawer-tab{padding:8px 16px;font-size:13px;color:#7F8C8D;border:none;background:transparent;cursor:pointer;border-radius:6px 6px 0 0;font-weight:500}
+.drawer-tab.active{color:#EFA47F;border-bottom:2px solid #EFA47F;margin-bottom:-1px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:#5D6D7E;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px;font-size:13.5px;outline:none;background:#fff}
+.field textarea{height:100px;resize:vertical;padding:10px 12px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.field .hint{font-size:12px;color:#95A5A6;margin-top:4px}
+.field-row{display:flex;gap:12px}
+.field-row .field{flex:1}
+.section-title{font-size:14px;font-weight:600;margin:20px 0 12px;color:#2C3E50;display:flex;align-items:center;gap:8px}
+.upload-area{border:2px dashed #D5DBE3;border-radius:10px;padding:40px 20px;text-align:center;background:#FAFBFC;cursor:pointer;transition:.15s}
+.upload-area:hover,.upload-area.drag{border-color:#EFA47F;background:#FEF9E7}
+.upload-area input{display:none}
+.upload-icon{font-size:36px;color:#95A5A6;margin-bottom:12px}
+.upload-text{color:#5D6D7E;font-size:14px}
+.upload-hint{color:#95A5A6;font-size:12px;margin-top:8px}
+.doc-list{display:flex;flex-direction:column;gap:8px}
+.doc-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#FAFBFC;border:1px solid #E8ECF1;border-radius:8px}
+.doc-info{display:flex;align-items:center;gap:12px}
+.doc-icon{width:36px;height:36px;border-radius:8px;background:#EBF5FB;color:#3498DB;display:flex;align-items:center;justify-content:center;font-size:16px}
+.doc-name{font-weight:500;font-size:13.5px}
+.doc-meta{font-size:12px;color:#95A5A6}
+.doc-status{display:flex;align-items:center;gap:12px}
+.segment-list{display:flex;flex-direction:column;gap:8px}
+.segment-item{background:#FAFBFC;border:1px solid #E8ECF1;border-radius:8px;padding:12px 16px}
+.segment-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.segment-index{font-size:12px;color:#95A5A6}
+.segment-tokens{font-size:11px;background:#EBF5FB;color:#3498DB;padding:2px 8px;border-radius:4px}
+.segment-content{font-size:12.5px;color:#5D6D7E;line-height:1.7;white-space:pre-wrap;max-height:120px;overflow:auto}
+.test-result{background:#FAFBFC;border:1px solid #E8ECF1;border-radius:8px;padding:16px;margin-top:12px;font-family:monospace;font-size:12.5px;white-space:pre-wrap;max-height:300px;overflow:auto}
+.retrieval-item{padding:12px;border-bottom:1px solid #F0F2F5}
+.retrieval-item:last-child{border:none}
+.retrieval-score{display:inline-block;width:48px;text-align:right;font-weight:600;color:#EFA47F;margin-right:12px}
+.retrieval-text{font-size:12.5px;color:#5D6D7E;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(44,62,80,.45);z-index:999;opacity:0;visibility:hidden;transition:.2s}
+.overlay.open{opacity:1;visibility:visible}
+.modal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(44,62,80,.5);opacity:0;visibility:hidden;transition:.2s}
+.modal.open{opacity:1;visibility:visible}
+.modal-box{width:100%;max-width:480px;background:#fff;border-radius:12px;padding:24px;transform:translateY(-20px);transition:.2s}
+.modal.open .modal-box{transform:translateY(0)}
+.modal-box h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.modal-box p{color:#7F8C8D;font-size:13.5px;margin-bottom:20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="dot">融</div><span>融创Agent平台</span></div>
+    <nav class="nav">
+      <a class="nav-item" href="v1_dashboard.html"><i>📊</i><span>工作台</span></a>
+      <a class="nav-item" href="v2_agents.html"><i>🤖</i><span>Agent 管理</span></a>
+      <a class="nav-item" href="v3_models.html"><i>🧠</i><span>模型管理</span></a>
+      <a class="nav-item" href="v4_prompts.html"><i>💬</i><span>Prompt 管理</span></a>
+      <a class="nav-item active" href="v5_knowledge.html"><i>📚</i><span>知识库</span></a>
+      <a class="nav-item" href="v6_tools.html"><i>🔧</i><span>工具管理</span></a>
+      <div class="nav-group"><label>日志与统计</label>
+        <a class="nav-item" href="v7_conversations.html"><i>💭</i><span>对话日志</span></a>
+        <a class="nav-item" href="v8_analytics.html"><i>📈</i><span>数据统计</span></a>
+      </div>
+      <div class="nav-group"><label>系统管理</label>
+        <a class="nav-item" href="v9_system.html"><i>👥</i><span>用户管理</span></a>
+        <a class="nav-item" href="v9_system.html#roles"><i>🎭</i><span>角色管理</span></a>
+        <a class="nav-item" href="v9_system.html#perms"><i>🔐</i><span>权限管理</span></a>
+        <a class="nav-item" href="v9_system.html#api-keys"><i>🔑</i><span>API Key</span></a>
+        <a class="nav-item" href="v9_system.html#audit"><i>📋</i><span>审计日志</span></a>
+        <a class="nav-item" href="v9_system.html#alerts"><i>🚨</i><span>告警规则</span></a>
+        <a class="nav-item" href="v9_system.html#settings"><i>⚙️</i><span>系统设置</span></a>
+      </div>
+    </nav>
+    <div class="user-bar"><div class="avatar">A</div><div class="info"><div class="name">admin（超管）</div><div class="role">admin · is_superuser</div></div></div>
+  </aside>
+  <div class="main">
+    <header class="header"><h1>知识库管理</h1><div class="breadcrumb"><span>首页</span> / 知识库管理</div></header>
+    <main class="content">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('list')">知识库列表</button>
+        <button class="tab" onclick="switchTab('documents')">文档管理 <span class="perm-tag" style="font-size:10px;background:#EBF5FB;color:#3498DB;padding:0 4px;border-radius:3px;margin-left:4px">🔒 knowledge:document:read</span></button>
+        <button class="tab" onclick="switchTab('segments')">分段预览 <span class="perm-tag" style="font-size:10px;background:#FEF9E7;color:#F39C12;padding:0 4px;border-radius:3px;margin-left:4px">🔒 knowledge:segment:read</span></button>
+        <button class="tab" onclick="switchTab('test')">检索测试 <span class="perm-tag" style="font-size:10px;background:#FEF9E7;color:#F39C12;padding:0 4px;border-radius:3px;margin-left:4px">🔒 knowledge:retrieval-test</span></button>
+      </div>
+      <div id="tabContent">
+        <!-- 知识库列表 -->
+        <div id="listTab">
+          <div class="toolbar">
+            <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索名称、描述..."></div>
+            <button class="btn btn-primary" onclick="openDrawer('create')"><span>+</span> 创建知识库 <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 knowledge:create</span></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:48px">#</th><th>名称</th><th>嵌入模型</th><th>分段策略</th><th>检索策略</th><th>文档数</th><th>分段数</th><th>状态</th><th style="width:160px">操作</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>产品手册知识库</strong><br><span style="font-size:11px;color:#95A5A6">包含全线产品规格、参数、FAQ</span></td><td>text-embedding-3-large (OpenAI)</td><td>语义分段 / 500 tokens / 50 重叠</td><td>向量检索 + 重排序 / Top-K: 5</td><td>24</td><td>1,240</td><td><span class="badge badge-ok">就绪</span></td><td class="ops"><button onclick="openDrawer('detail',1)">👁</button><button onclick="openDrawer('edit',1)" class="perm-btn" data-perm="knowledge:update">✏️</button><button onclick="switchTab('documents')">📄</button><button onclick="openDrawer('config',1)" class="perm-btn" data-perm="knowledge:config">⚙️</button><button class="perm-btn" data-perm="knowledge:delete" onclick="confirmDel(1)">🗑</button></td></tr>
+                <tr><td>2</td><td><strong>售后政策库</strong><br><span style="font-size:11px;color:#95A5A6">退换货、维修、投诉处理等政策文档</span></td><td>bge-m3 (本地部署)</td><td>固定长度 / 800 tokens / 100 重叠</td><td>混合检索 (BM25+向量) / Top-K: 8</td><td>18</td><td>890</td><td><span class="badge badge-ok">就绪</span></td><td class="ops"><button onclick="openDrawer('detail',2)">👁</button><button onclick="openDrawer('edit',2)" class="perm-btn" data-perm="knowledge:update">✏️</button><button onclick="switchTab('documents')">📄</button><button onclick="openDrawer('config',2)" class="perm-btn" data-perm="knowledge:config">⚙️</button><button class="perm-btn" data-perm="knowledge:delete" onclick="confirmDel(2)">🗑</button></td></tr>
+                <tr><td>3</td><td><strong>技术文档库</strong><br><span style="font-size:11px;color:#95A5A6">API 文档、SDK 指南、最佳实践</span></td><td>text-embedding-3-small (OpenAI)</td><td>Markdown 结构分段 / 1000 tokens</td><td>向量检索 / Top-K: 10</td><td>12</td><td>560</td><td><span class="badge badge-proc">向量化中</span></td><td class="ops"><button onclick="openDrawer('detail',3)">👁</button><button onclick="openDrawer('edit',3)" class="perm-btn" data-perm="knowledge:update">✏️</button><button onclick="switchTab('documents')">📄</button><button onclick="openDrawer('config',3)" class="perm-btn" data-perm="knowledge:config">⚙️</button><button class="perm-btn" data-perm="knowledge:delete" onclick="confirmDel(3)">🗑</button></td></tr>
+                <tr><td>4</td><td><strong>合同模板库</strong><br><span style="font-size:11px;color:#95A5A6">标准合同、条款模板、风险条款</span></td><td>bge-large-zh (本地部署)</td><td>语义分段 / 600 tokens / 80 重叠</td><td>向量检索 + 关键词加权 / Top-K: 6</td><td>8</td><td>420</td><td><span class="badge badge-ok">就绪</span></td><td class="ops"><button onclick="openDrawer('detail',4)">👁</button><button onclick="openDrawer('edit',4)" class="perm-btn" data-perm="knowledge:update">✏️</button><button onclick="switchTab('documents')">📄</button><button onclick="openDrawer('config',4)" class="perm-btn" data-perm="knowledge:config">⚙️</button><button class="perm-btn" data-perm="knowledge:delete" onclick="confirmDel(4)">🗑</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination"><button>◀</button><button class="active">1</button><button>2</button><span class="dots">...</span><button>5</button><button>▶</button><span style="margin-left:16px;color:#7F8C8D;font-size:13px">共 18 条</span></div>
+        </div>
+
+        <!-- 文档管理 -->
+        <div id="documentsTab" style="display:none">
+          <div style="margin-bottom:16px;padding:16px;background:#EBF5FB;border:1px solid #D6EAF8;border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+            <div><strong>当前知识库：</strong> 产品手册知识库 <span style="color:#95A5A6;font-weight:400;margin-left:8px">(ID: 1)</span></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-primary" onclick="uploadDoc()"><span>📤</span> 上传文档 <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 knowledge:document:upload</span></button>
+              <button class="btn btn-secondary" onclick="switchTab('list')">← 返回列表</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:48px">#</th><th>文档名称</th><th>类型</th><th>大小</th><th>分段数</th><th>状态</th><th>上传时间</th><th style="width:140px">操作</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>产品手册_智能家居系列.pdf</strong></td><td>PDF</td><td>4.2 MB</td><td>180</td><td><span class="badge badge-ok">已完成</span></td><td>2026-12-10</td><td class="ops"><button onclick="viewSegments(1)">👁 分段</button><button class="perm-btn" data-perm="knowledge:document:delete" onclick="confirmDelDoc(1)">🗑</button></td></tr>
+                <tr><td>2</td><td><strong>产品手册_安防监控系列.pdf</strong></td><td>PDF</td><td>3.8 MB</td><td>156</td><td><span class="badge badge-ok">已完成</span></td><td>2026-12-08</td><td class="ops"><button onclick="viewSegments(2)">👁 分段</button><button class="perm-btn" data-perm="knowledge:document:delete" onclick="confirmDelDoc(2)">🗑</button></td></tr>
+                <tr><td>3</td><td><strong>FAQ_常见问题解答.docx</strong></td><td>DOCX</td><td>1.1 MB</td><td>98</td><td><span class="badge badge-ok">已完成</span></td><td>2026-11-28</td><td class="ops"><button onclick="viewSegments(3)">👁 分段</button><button class="perm-btn" data-perm="knowledge:document:delete" onclick="confirmDelDoc(3)">🗑</button></td></tr>
+                <tr><td>4</td><td><strong>规格书_智能门锁_V2.1.xlsx</strong></td><td>XLSX</td><td>856 KB</td><td>42</td><td><span class="badge badge-fail">分段失败</span></td><td>2026-12-12</td><td class="ops"><button class="perm-btn" data-perm="knowledge:document:retry" onclick="retryDoc(4)">🔄 重试</button><button class="perm-btn" data-perm="knowledge:document:delete" onclick="confirmDelDoc(4)">🗑</button></td></tr>
+                <tr><td>5</td><td><strong>快速入门指南.md</strong></td><td>MD</td><td>234 KB</td><td>38</td><td><span class="badge badge-ok">已完成</span></td><td>2026-11-15</td><td class="ops"><button onclick="viewSegments(5)">👁 分段</button><button class="perm-btn" data-perm="knowledge:document:delete" onclick="confirmDelDoc(5)">🗑</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 分段预览 -->
+        <div id="segmentsTab" style="display:none">
+          <div style="margin-bottom:16px;padding:16px;background:#EBF5FB;border:1px solid #D6EAF8;border-radius:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+            <div><strong>当前文档：</strong> 产品手册_智能家居系列.pdf <span style="color:#95A5A6;font-weight:400;margin-left:8px">(共 180 个分段)</span></div>
+            <button class="btn btn-secondary" onclick="switchTab('documents')">← 返回文档列表</button>
+          </div>
+          <div class="segment-list" id="segmentList">
+            <div class="segment-item"><div class="segment-header"><span class="segment-index">分段 #1</span><span class="segment-tokens">342 tokens</span></div><div class="segment-content"># 智能家居系列产品手册
+
+## 1. 产品概述
+融创智能家居系列包含智能门锁、智能面板、智能传感器、智能网关四大品类，采用 Zigbee 3.0 + Bluetooth 双模通信，支持 Matter 协议互联互通，可接入 Apple HomeKit、Google Home、小米米家、华为鸿蒙等主流生态。</div></div>
+            <div class="segment-item"><div class="segment-header"><span class="segment-index">分段 #2</span><span class="segment-tokens">418 tokens</span></div><div class="segment-content">## 2. 智能门锁 Pro 规格参数
+
+| 参数 | 规格 |
+|------|------|
+| 解锁方式 | 指纹/密码/刷卡/NFC/钥匙/App/临时密码 |
+| 指纹识别 | 瑞典 FPC 半导体指纹模组，<0.5s 识别，活体检测 |
+| 电池寿命 | 8 节 5 号电池，约 12 个月正常使用 |
+| 门厚适配 | 35-120mm 可调 |
+| 防护等级 | IP65 (前面板) / IP54 (后面板) |
+| 工作温度 | -20℃ ~ 60℃</div></div>
+            <div class="segment-item"><div class="segment-header"><span class="segment-index">分段 #3</span><span class="segment-tokens">387 tokens</span></div><div class="segment-content">## 3. 智能面板 86 型规格
+
+- 单火/零火双版本，无需改造布线即可替换传统开关
+- 支持单控、双控、三控、四控、场景面板
+- 触控背光亮度自适应，夜间微光模式
+- 内置温湿度传感器，数据上报间隔可配置
+- 支持本地联动：无需网关即可实现「开门亮灯」、「人来亮灯」等场景</div></div>
+            <div class="segment-item"><div class="segment-header"><span class="segment-index">分段 #4</span><span class="segment-tokens">295 tokens</span></div><div class="segment-content">## 4. 网关与互联互通
+
+中心网关采用 RK3308 核心板，4 核 A35 @1.3GHz，内存 512MB DDR3，存储 4GB eMMC。
+- 有线网口 + 2.4G/5G 双频 Wi-Fi + 蓝牙 5.2 + Zigbee 3.0 + Thread
+- 支持最多 128 个子设备接入
+- 本地自动化引擎，支持 IFTTT 风格规则编排
+- 离线运行能力：断网情况下本地联动、语音控制不受影响</div></div>
+            <div class="segment-item"><div class="segment-header"><span class="segment-index">分段 #5</span><span class="segment-tokens">312 tokens</span></div><div class="segment-content">## 5. 常见问题 (FAQ)
+
+**Q: 智能门锁电池没电了怎么开门？**
+A: 门锁支持 Type-C 应急供电，接入充电宝即可临时供电开锁；机械钥匙始终保留作为最终兜底。
+
+**Q: 网关断网后还能控制设备吗？**
+A: 能。本地自动化引擎与 Zigbee 子设备通信不依赖云端，断网状态下「回家模式」、「离家模式」等本地场景正常执行，App 远程控制暂不可用。</div></div>
+          </div>
+          <div class="pagination"><button>◀</button><button class="active">1</button><button>2</button><button>3</button><button>4</button><span class="dots">...</span><button>36</button><button>▶</button><span style="margin-left:16px;color:#7F8C8D;font-size:13px">共 180 条</span></div>
+        </div>
+
+        <!-- 检索测试 -->
+        <div id="testTab" style="display:none">
+          <div class="toolbar" style="justify-content:flex-start">
+            <div class="search-box" style="max-width:600px;flex:none"><i>🔍</i><input type="text" id="retrievalQuery" placeholder="输入查询内容，如：智能门锁的指纹识别规格是什么？"></div>
+            <div style="display:flex;gap:10px;margin-left:16px">
+              <select class="btn btn-secondary" id="kbSelect" style="height:38px;padding:0 12px"><option value="1">产品手册知识库</option><option value="2">售后政策库</option><option value="3">技术文档库</option><option value="4">合同模板库</option></select>
+              <button class="btn btn-primary" onclick="runRetrieval()">检索测试 <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 knowledge:retrieval-test</span></button>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="card" style="background:#fff;border:1px solid #E8ECF1;border-radius:12px;padding:20px">
+              <div class="section-title" style="margin-top:0">检索参数</div>
+              <div class="field-row">
+                <div class="field"><label>Top-K</label><input type="number" id="topK" value="5" min="1" max="20"></div>
+                <div class="field"><label>相似度阈值</label><input type="number" id="scoreThreshold" value="0.72" min="0" max="1" step="0.01"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label>重排序</label><select id="rerank"><option value="true">启用</option><option value="false">禁用</option></select></div>
+                <div class="field"><label>混合检索权重</label><input type="number" id="hybridWeight" value="0.5" min="0" max="1" step="0.1"><div class="hint">BM25 权重，仅混合检索策略生效</div></div>
+              </div>
+            </div>
+            <div class="card" style="background:#fff;border:1px solid #E8ECF1;border-radius:12px;padding:20px">
+              <div class="section-title" style="margin-top:0">检索结果</div>
+              <div id="retrievalResults" style="min-height:200px">
+                <div style="text-align:center;color:#95A5A6;padding:40px">点击「检索测试」查看结果</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 知识库抽屉 -->
+<div class="drawer" id="kbDrawer">
+  <div class="drawer-head"><h3 id="kbDrawerTitle">创建知识库</h3><button class="drawer-close" onclick="closeKbDrawer()">×</button></div>
+  <div class="drawer-body" id="kbDrawerBody"></div>
+</div>
+<div class="overlay" id="kbOverlay" onclick="closeKbDrawer()"></div>
+
+<!-- 删除确认 -->
+<div class="modal" id="delModal">
+  <div class="modal-box"><h3>确定删除该知识库？</h3><p>删除后将同时移除其所有文档与分段数据，该操作不可恢复。</p><div class="modal-actions"><button class="btn btn-secondary" onclick="closeDelModal()">取消</button><button class="btn btn-danger" id="confirmDelBtn">删除</button></div></div>
+</div>
+<div class="modal" id="delDocModal">
+  <div class="modal-box"><h3>确定删除该文档？</h3><p>删除后将同时移除其所有分段与向量数据，该操作不可恢复。</p><div class="modal-actions"><button class="btn btn-secondary" onclick="closeDelDocModal()">取消</button><button class="btn btn-danger" id="confirmDelDocBtn">删除</button></div></div>
+</div>
+
+<script>
+let delTarget={type:'kb',id:null};
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  event.target.closest('.tab').classList.add('active');
+  document.getElementById('listTab').style.display = tab==='list'?'block':'none';
+  document.getElementById('documentsTab').style.display = tab==='documents'?'block':'none';
+  document.getElementById('segmentsTab').style.display = tab==='segments'?'block':'none';
+  document.getElementById('testTab').style.display = tab==='test'?'block':'none';
+}
+function openDrawer(mode,id) {
+  const body=document.getElementById('kbDrawerBody');
+  const title=document.getElementById('kbDrawerTitle');
+  const modes={create:'创建知识库',detail:'知识库详情',edit:'编辑知识库',config:'配置管理'};
+  title.textContent = modes[mode];
+  if (mode==='create' || mode==='edit') {
+    body.innerHTML = `
+      <div class="field"><label>名称 <span style="color:#E74C3C">*</span></label><input ${id?'value="'+(id===1?'产品手册知识库':id===2?'售后政策库':id===3?'技术文档库':'合同模板库')+'"':''} placeholder="如 产品手册知识库"></div>
+      <div class="field"><label>描述</label><textarea placeholder="知识库用途、覆盖范围...">${id===1?'包含全线产品规格、参数、FAQ':id===2?'退换货、维修、投诉处理等政策文档':id===3?'API 文档、SDK 指南、最佳实践':'标准合同、条款模板、风险条款'}</textarea></div>
+      <div class="field"><label>嵌入模型 <span style="color:#E74C3C">*</span></label><select><option value="1">text-embedding-3-large (OpenAI)</option><option value="2" ${id===2?'selected':''}>bge-m3 (本地部署)</option><option value="3" ${id===3?'selected':''}>text-embedding-3-small (OpenAI)</option><option value="4" ${id===4?'selected':''}>bge-large-zh (本地部署)</option></select></div>
+      <div class="section-title">分段策略</div>
+      <div class="field-row"><div class="field"><label>策略类型</label><select><option>语义分段</option><option>固定长度</option><option>Markdown 结构分段</option></select></div><div class="field"><label>最大 Token</label><input type="number" value="${id===1?500:id===2?800:id===3?1000:600}" min="100" max="2000"></div></div>
+      <div class="field"><label>重叠 Token</label><input type="number" value="${id===1?50:id===2?100:id===4?80:0}" min="0" max="500"></div>
+      <div class="section-title">检索策略</div>
+      <div class="field-row"><div class="field"><label>策略类型</label><select><option>向量检索 + 重排序</option><option>混合检索 (BM25+向量)</option><option>向量检索</option><option>向量检索 + 关键词加权</option></select></div><div class="field"><label>Top-K</label><input type="number" value="${id===1?5:id===2?8:id===3?10:6}" min="1" max="20"></div></div>
+      <div class="field"><label>相似度阈值</label><input type="number" value="${id===1?0.72:id===2?0.68:id===3?0.7:0.75}" min="0" max="1" step="0.01"></div>
+      <div class="field"><label>启用重排序</label><select><option value="true">是</option><option value="false">否</option></select></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid #E8ECF1"><button class="btn btn-secondary" onclick="closeKbDrawer()">取消</button><button class="btn btn-primary">${mode==='create'?'创建':'保存'}</button></div>
+    `;
+  } else if (mode==='detail') {
+    body.innerHTML = `
+      <div class="field"><label>名称</label><input value="产品手册知识库" readonly></div>
+      <div class="field"><label>描述</label><textarea readonly style="height:60px">包含全线产品规格、参数、FAQ</textarea></div>
+      <div class="field"><label>嵌入模型</label><input value="text-embedding-3-large (OpenAI)" readonly></div>
+      <div class="field"><label>分段策略</label><input value="语义分段 / 500 tokens / 50 重叠" readonly></div>
+      <div class="field"><label>检索策略</label><input value="向量检索 + 重排序 / Top-K: 5 / 阈值: 0.72" readonly></div>
+      <div class="field"><label>文档数 / 分段数</label><input value="24 文档 / 1,240 分段" readonly></div>
+      <div class="field"><label>存储用量</label><input value="约 2.3 GB (MinIO: knowledge-docs)" readonly></div>
+      <div class="field"><label>创建者 / 创建时间</label><input value="admin / 2026-11-10 10:30" readonly></div>
+      <div class="field"><label>更新者 / 更新时间</label><input value="admin / 2026-12-10 09:18" readonly></div>
+    `;
+  } else if (mode==='config') {
+    body.innerHTML = `
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" onclick="switchConfigTab('segment')">分段配置</button>
+        <button class="drawer-tab" onclick="switchConfigTab('retrieval')">检索配置</button>
+      </div>
+      <div id="configTabContent">
+        <div class="section-title">分段策略</div>
+        <div class="field-row"><div class="field"><label>策略类型</label><input value="语义分段" readonly></div><div class="field"><label>最大 Token</label><input value="500" readonly></div></div>
+        <div class="field"><label>重叠 Token</label><input value="50" readonly></div>
+        <div class="section-title">检索策略</div>
+        <div class="field-row"><div class="field"><label>策略类型</label><input value="向量检索 + 重排序" readonly></div><div class="field"><label>Top-K</label><input value="5" readonly></div></div>
+        <div class="field"><label>相似度阈值</label><input value="0.72" readonly></div>
+        <div class="field"><label>启用重排序</label><input value="是" readonly></div>
+      </div>
+    `;
+  }
+  document.getElementById('kbDrawer').classList.add('open');
+  document.getElementById('kbOverlay').classList.add('open');
+}
+function closeKbDrawer() {document.getElementById('kbDrawer').classList.remove('open');document.getElementById('kbOverlay').classList.remove('open');}
+function switchConfigTab(tab) {
+  document.querySelectorAll('.drawer-tab').forEach(b=>b.classList.remove('active'));
+  event.target.closest('.drawer-tab').classList.add('active');
+  const c=document.getElementById('configTabContent');
+  if(tab==='retrieval'){c.innerHTML=`<div class="section-title">检索策略</div><div class="field-row"><div class="field"><label>策略类型</label><input value="向量检索 + 重排序" readonly></div><div class="field"><label>Top-K</label><input value="5" readonly></div></div><div class="field"><label>相似度阈值</label><input value="0.72" readonly></div><div class="field"><label>启用重排序</label><input value="是" readonly></div><div class="field"><label>重排序模型</label><input value="bge-reranker-large (本地部署)" readonly></div>`;}
+  else c.innerHTML=`<div class="section-title">分段策略</div><div class="field-row"><div class="field"><label>策略类型</label><input value="语义分段" readonly></div><div class="field"><label>最大 Token</label><input value="500" readonly></div></div><div class="field"><label>重叠 Token</label><input value="50" readonly></div>`;
+}
+function uploadDoc() {alert('打开文件上传对话框...\n支持格式：PDF、DOCX、XLSX、MD、TXT、CSV\n最大 50MB/文件，批量上传不超过 10 个');}
+function viewSegments(id) {switchTab('segments');}
+function retryDoc(id) {alert(`文档 ID ${id} 重新分段中...`);}
+function confirmDel(id){delTarget={type:'kb',id};document.getElementById('delModal').classList.add('open');}
+function confirmDelDoc(id){delTarget={type:'doc',id};document.getElementById('delDocModal').classList.add('open');}
+function closeDelModal(){document.getElementById('delModal').classList.remove('open');}
+function closeDelDocModal(){document.getElementById('delDocModal').classList.remove('open');}
+document.getElementById('confirmDelBtn').onclick=()=>{alert(`已删除知识库 ID: ${delTarget.id}`);closeDelModal();};
+document.getElementById('confirmDelDocBtn').onclick=()=>{alert(`已删除文档 ID: ${delTarget.id}`);closeDelDocModal();};
+function runRetrieval() {
+  const q=document.getElementById('retrievalQuery').value.trim();
+  if(!q){alert('请输入查询内容');return;}
+  const results=`检索查询: "${q}"
+知识库: 产品手册知识库
+参数: Top-K=5, 阈值=0.72, 重排序=启用
+耗时: 234ms (向量检索 156ms + 重排序 78ms)
+
+=== 命中片段 ===
+
+[0.923] 智能门锁 Pro 采用瑞典 FPC 半导体指纹模组，识别速度 <0.5s，支持活体检测，防伪造等级达到金融级标准。指纹容量 100 枚，支持指纹/密码/刷卡/NFC/钥匙/App/临时密码 7 种解锁方式。
+
+[0.887] 智能门锁电池规格：8 节 5 号碱性电池，正常使用约 12 个月。低电量阈值 4.0V，App 会提前 30 天推送低电量预警。支持 Type-C 应急供电，接入充电宝即可临时供电开锁。
+
+[0.841] 门厚适配范围 35-120mm，通过调节锁体长度实现。前面板防护等级 IP65，后面板 IP54。工作温度 -20℃ ~ 60℃，湿度 10%~90% RH 无冷凝。
+
+[0.798] 智能面板 86 型提供单火版与零火版，无需改造布线即可替换传统开关。支持单控/双控/三控/四控/场景面板五种规格。触控背光亮度自适应，夜间微光模式不刺眼。
+
+[0.765] 中心网关支持最多 128 个子设备接入，采用 RK3308 核心板，本地自动化引擎支持 IFTTT 风格规则编排。断网情况下本地联动、语音控制不受影响。`;
+  document.getElementById('retrievalResults').innerHTML = results.split('\n').map(line=>{
+    if(line.startsWith('[')) return `<div class="retrieval-item"><span class="retrieval-score">${line.match(/\[([\d.]+)\]/)[1]}</span><span class="retrieval-text">${line.replace(/^\[[\d.]+\]\s*/,'')}</span></div>`;
+    return `<div style="font-family:monospace;font-size:12px;color:#5D6D7E;padding:2px 0;${line.startsWith('===')?'font-weight:600;color:#2C3E50;margin:8px 0;':''}">${line}</div>`;
+  }).join('');
+}
+document.querySelectorAll('.perm-btn').forEach(btn=>{btn.title=btn.title+' (需权限: '+btn.dataset.perm+')';});
+document.getElementById('retrievalQuery').addEventListener('keydown',e=>{if(e.key==='Enter')runRetrieval();});
+</script>
+</body>
+</html>

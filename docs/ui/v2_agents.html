@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Agent 管理 — 融创Agent平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F5F6FA;color:#2C3E50;font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#2C3E50;color:#ECF0F1;display:flex;flex-direction:column}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #3A4D62}
+.brand .dot{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand span{font-size:15px;font-weight:600}
+.nav{flex:1;overflow-y:auto;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;color:#AAB8C6;text-decoration:none;font-size:13.5px;transition:.15s}
+.nav-item:hover,.nav-item.active{background:#3A4D62;color:#fff}
+.nav-item i{width:20px;text-align:center;font-size:16px;font-style:normal}
+.nav-group{margin-top:18px;padding-top:14px;border-top:1px solid #3A4D62}
+.nav-group label{font-size:11px;color:#6C8193;text-transform:uppercase;padding:0 14px;margin-bottom:8px;letter-spacing:.5px}
+.user-bar{padding:14px 16px;border-top:1px solid #3A4D62;display:flex;align-items:center;gap:10px}
+.user-bar .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.user-bar .info{flex:1;min-width:0}
+.user-bar .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bar .role{font-size:11px;color:#7F9AB8}
+.main{flex:1;display:flex;flex-direction:column}
+.header{height:60px;background:#fff;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.header h1{font-size:20px;font-weight:600}
+.breadcrumb{font-size:12px;color:#7F8C8D}
+.breadcrumb span{color:#5D6D7E}
+.content{flex:1;padding:28px;overflow-y:auto}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.search-box{flex:1;max-width:360px;position:relative}
+.search-box input{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px 0 40px;font-size:13.5px;outline:none}
+.search-box input:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#95A5A6;font-style:normal;font-size:14px}
+.btn{height:38px;border:none;border-radius:8px;padding:0 20px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff}
+.btn-secondary{background:#fff;border:1px solid #D5DBE3;color:#2C3E50}
+.btn-secondary:hover{border-color:#EFA47F;color:#E67E22}
+.btn-ghost{background:transparent;color:#5D6D7E;border:1px solid transparent}
+.btn-ghost:hover{background:#F0F2F5}
+.btn-danger{background:#fff;border:1px solid #FADBD8;color:#E74C3C}
+.btn-danger:hover{background:#FDEDEC}
+.table-wrap{background:#fff;border:1px solid #E8ECF1;border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #F0F2F5}
+th{background:#FAFBFC;color:#5D6D7E;font-weight:600;font-size:12px;white-space:nowrap}
+tbody tr:hover{background:#FAFBFC}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:500}
+.badge-run{background:#E8F8F5;color:#1ABC9C}
+.badge-stop{background:#F5F6FA;color:#7F8C8D}
+.badge-pub{background:#EBF5FB;color:#3498DB}
+.badge-draft{background:#FEF9E7;color:#F39C12}
+.badge-chat{background:#F0F2F5;color:#5D6D7E}
+.type-tag{font-size:11px;padding:2px 8px;border-radius:4px}
+.type-chat{background:#EBF5FB;color:#3498DB}
+.type-code{background:#E8F8F5;color:#1ABC9C}
+.type-rag{background:#FEF9E7;color:#F39C12}
+.ops{display:flex;gap:6px}
+.ops button{width:30px;height:30px;border:none;background:transparent;color:#7F8C8D;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ops button:hover{background:#F0F2F5;color:#2C3E50}
+.ops button.disabled{opacity:.4;cursor:not-allowed}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
+.pagination button{height:32px;min-width:32px;border:1px solid #D5DBE3;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:#2C3E50}
+.pagination button:hover:not(:disabled){border-color:#EFA47F;color:#E67E22}
+.pagination button.active{background:#EFA47F;border-color:#EFA47F;color:#fff}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.pagination .dots{color:#95A5A6;padding:0 4px}
+.drawer{position:fixed;top:0;right:-520px;width:520px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(44,62,80,.12);z-index:1000;transition:right .3s ease;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.drawer-head{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #E8ECF1}
+.drawer-head h3{font-size:16px;font-weight:600}
+.drawer-close{width:36px;height:36px;border:none;background:transparent;color:#95A5A6;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.drawer-close:hover{background:#F0F2F5;color:#2C3E50}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.drawer-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #E8ECF1;padding-bottom:4px}
+.drawer-tab{padding:8px 16px;font-size:13px;color:#7F8C8D;border:none;background:transparent;cursor:pointer;border-radius:6px 6px 0 0;font-weight:500}
+.drawer-tab.active{color:#EFA47F;border-bottom:2px solid #EFA47F;margin-bottom:-1px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:#5D6D7E;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px;font-size:13.5px;outline:none;background:#fff}
+.field textarea{height:100px;resize:vertical;padding:10px 12px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.field .hint{font-size:12px;color:#95A5A6;margin-top:4px}
+.field-row{display:flex;gap:12px}
+.field-row .field{flex:1}
+.section-title{font-size:14px;font-weight:600;margin:20px 0 12px;color:#2C3E50;display:flex;align-items:center;gap:8px}
+.json-editor{border:1px solid #D5DBE3;border-radius:8px;background:#FAFBFC;font-family:monospace;font-size:12.5px;padding:12px;min-height:160px;outline:none;line-height:1.6}
+.version-list{display:flex;flex-direction:column;gap:10px}
+.version-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#FAFBFC;border:1px solid #E8ECF1;border-radius:10px}
+.version-info .v{font-weight:600;font-size:13.5px}
+.version-info .m{font-size:12px;color:#7F8C8D;margin-top:2px}
+.version-info .c{font-size:12px;color:#95A5A6;margin-top:4px}
+.version-actions{display:flex;gap:8px}
+.overlay{position:fixed;inset:0;background:rgba(44,62,80,.45);z-index:999;opacity:0;visibility:hidden;transition:.2s}
+.overlay.open{opacity:1;visibility:visible}
+.chat-panel{background:#fff;display:flex;flex-direction:column}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;gap:10px;max-width:85%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.msg.user .avatar{background:#EFA47F;color:#fff}
+.msg.assistant .avatar{background:#3498DB;color:#fff}
+.msg .bubble{padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.7}
+.msg.user .bubble{background:#EFA47F;color:#fff;border-bottom-right-radius:4px}
+.msg.assistant .bubble{background:#F0F2F5;color:#2C3E50;border-bottom-left-radius:4px}
+.chat-input-area{padding:16px 20px;border-top:1px solid #E8ECF1;background:#FAFBFC}
+.chat-input-wrap{display:flex;gap:10px}
+.chat-input-wrap textarea{flex:1;height:44px;border:1px solid #D5DBE3;border-radius:8px;padding:10px 12px;font-size:13.5px;outline:none;resize:none;font-family:inherit}
+.chat-input-wrap textarea:focus{border-color:#EFA47F}
+.chat-input-wrap button{height:44px;width:44px;border:none;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
+.trace-btn{margin-top:8px;padding:6px 12px;background:#EBF5FB;color:#3498DB;border:none;border-radius:6px;font-size:12px;cursor:pointer}
+.trace-btn:hover{background:#D6EAF8}
+.modal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(44,62,80,.5);opacity:0;visibility:hidden;transition:.2s}
+.modal.open{opacity:1;visibility:visible}
+.modal-box{width:100%;max-width:480px;background:#fff;border-radius:12px;padding:24px;transform:translateY(-20px);transition:.2s}
+.modal.open .modal-box{transform:translateY(0)}
+.modal-box h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.modal-box p{color:#7F8C8D;font-size:13.5px;margin-bottom:20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="dot">融</div><span>融创Agent平台</span></div>
+    <nav class="nav">
+      <a class="nav-item" href="v1_dashboard.html"><i>📊</i><span>工作台</span></a>
+      <a class="nav-item active" href="v2_agents.html"><i>🤖</i><span>Agent 管理</span></a>
+      <a class="nav-item" href="v3_models.html"><i>🧠</i><span>模型管理</span></a>
+      <a class="nav-item" href="v4_prompts.html"><i>💬</i><span>Prompt 管理</span></a>
+      <a class="nav-item" href="v5_knowledge.html"><i>📚</i><span>知识库</span></a>
+      <a class="nav-item" href="v6_tools.html"><i>🔧</i><span>工具管理</span></a>
+      <div class="nav-group"><label>日志与统计</label>
+        <a class="nav-item" href="v7_conversations.html"><i>💭</i><span>对话日志</span></a>
+        <a class="nav-item" href="v8_analytics.html"><i>📈</i><span>数据统计</span></a>
+      </div>
+      <div class="nav-group"><label>系统管理</label>
+        <a class="nav-item" href="v9_system.html"><i>👥</i><span>用户管理</span></a>
+        <a class="nav-item" href="v9_system.html#roles"><i>🎭</i><span>角色管理</span></a>
+        <a class="nav-item" href="v9_system.html#perms"><i>🔐</i><span>权限管理</span></a>
+        <a class="nav-item" href="v9_system.html#api-keys"><i>🔑</i><span>API Key</span></a>
+        <a class="nav-item" href="v9_system.html#audit"><i>📋</i><span>审计日志</span></a>
+        <a class="nav-item" href="v9_system.html#alerts"><i>🚨</i><span>告警规则</span></a>
+        <a class="nav-item" href="v9_system.html#settings"><i>⚙️</i><span>系统设置</span></a>
+      </div>
+    </nav>
+    <div class="user-bar"><div class="avatar">A</div><div class="info"><div class="name">admin（超管）</div><div class="role">admin · is_superuser</div></div></div>
+  </aside>
+  <div class="main">
+    <header class="header"><h1>Agent 管理</h1><div class="breadcrumb"><span>首页</span> / Agent 管理</div></header>
+    <main class="content">
+      <div class="toolbar">
+        <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索名称、类型、标签..."></div>
+        <div style="display:flex;gap:10px">
+          <select class="btn btn-secondary" style="height:38px;padding:0 12px"><option value="">全部状态</option><option>运行中</option><option>已停止</option></select>
+          <button class="btn btn-primary" id="btnCreate"><span>+</span> 新建 Agent <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 agent:create</span></button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px">#</th>
+              <th>名称</th>
+              <th>类型</th>
+              <th>关联模型</th>
+              <th>状态</th>
+              <th>版本</th>
+              <th>7日调用</th>
+              <th>成功率</th>
+              <th style="width:160px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>智能客服-主力</strong><br><span style="font-size:11px;color:#95A5A6">核心业务客服 Agent，接入知识库与工具</span></td>
+              <td><span class="type-tag type-chat">Chat</span></td>
+              <td>DeepSeek-V3 (DeepSeek)</td>
+              <td><span class="badge badge-run">运行中</span></td>
+              <td>v2.1.0 <span class="badge badge-pub">已发布</span></td>
+              <td>4,210</td>
+              <td>97.8%</td>
+              <td class="ops">
+                <button title="详情" onclick="openDrawer('detail',1)">👁</button>
+                <button title="编辑" onclick="openDrawer('edit',1)" class="perm-btn" data-perm="agent:update">✏️</button>
+                <button title="版本" onclick="openDrawer('versions',1)">📋</button>
+                <button title="测试" onclick="openDrawer('test',1)">💬</button>
+                <button title="停止" class="perm-btn" data-perm="agent:run">⏹️</button>
+                <button title="删除" class="btn-danger perm-btn" data-perm="agent:delete" onclick="confirmDelete(1)">🗑</button>
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>代码生成助手</strong><br><span style="font-size:11px;color:#95A5A6">代码补全、重构、单测生成</span></td>
+              <td><span class="type-tag type-code">Code</span></td>
+              <td>GPT-4o (OpenAI)</td>
+              <td><span class="badge badge-run">运行中</span></td>
+              <td>v1.3.0 <span class="badge badge-pub">已发布</span></td>
+              <td>3,870</td>
+              <td>96.5%</td>
+              <td class="ops">
+                <button title="详情" onclick="openDrawer('detail',2)">👁</button>
+                <button title="编辑" onclick="openDrawer('edit',2)" class="perm-btn" data-perm="agent:update">✏️</button>
+                <button title="版本" onclick="openDrawer('versions',2)">📋</button>
+                <button title="测试" onclick="openDrawer('test',2)">💬</button>
+                <button title="停止" class="perm-btn" data-perm="agent:run">⏹️</button>
+                <button title="删除" class="btn-danger perm-btn" data-perm="agent:delete" onclick="confirmDelete(2)">🗑</button>
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>文档问答专家</strong><br><span style="font-size:11px;color:#95A5A6">RAG 检索增强，支持多知识库</span></td>
+              <td><span class="type-tag type-rag">RAG</span></td>
+              <td>Claude-3.5-Sonnet (Anthropic)</td>
+              <td><span class="badge badge-run">运行中</span></td>
+              <td>v1.0.0 <span class="badge badge-pub">已发布</span></td>
+              <td>2,945</td>
+              <td>98.2%</td>
+              <td class="ops">
+                <button title="详情" onclick="openDrawer('detail',3)">👁</button>
+                <button title="编辑" onclick="openDrawer('edit',3)" class="perm-btn" data-perm="agent:update">✏️</button>
+                <button title="版本" onclick="openDrawer('versions',3)">📋</button>
+                <button title="测试" onclick="openDrawer('test',3)">💬</button>
+                <button title="停止" class="perm-btn" data-perm="agent:run">⏹️</button>
+                <button title="删除" class="btn-danger perm-btn" data-perm="agent:delete" onclick="confirmDelete(3)">🗑</button>
+              </td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><strong>SQL 生成器</strong><br><span style="font-size:11px;color:#95A5A6">自然语言转 SQL，含 Schema 注入</span></td>
+              <td><span class="type-tag type-code">Code</span></td>
+              <td>GPT-4o-mini (OpenAI)</td>
+              <td><span class="badge badge-stop">已停止</span></td>
+              <td>v0.9.0 <span class="badge badge-draft">草稿</span></td>
+              <td>—</td>
+              <td>—</td>
+              <td class="ops">
+                <button title="详情" onclick="openDrawer('detail',4)">👁</button>
+                <button title="编辑" onclick="openDrawer('edit',4)" class="perm-btn" data-perm="agent:update">✏️</button>
+                <button title="版本" onclick="openDrawer('versions',4)">📋</button>
+                <button title="测试" onclick="openDrawer('test',4)" class="disabled">💬</button>
+                <button title="启动" class="perm-btn" data-perm="agent:run">▶️</button>
+                <button title="删除" class="btn-danger perm-btn" data-perm="agent:delete" onclick="confirmDelete(4)">🗑</button>
+              </td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><strong>内容创作助手</strong><br><span style="font-size:11px;color:#95A5A6">营销文案、公众号文章、脚本生成</span></td>
+              <td><span class="type-tag type-chat">Chat</span></td>
+              <td>Qwen2.5-72B (阿里云)</td>
+              <td><span class="badge badge-run">运行中</span></td>
+              <td>v1.2.0 <span class="badge badge-pub">已发布</span></td>
+              <td>1,890</td>
+              <td>97.0%</td>
+              <td class="ops">
+                <button title="详情" onclick="openDrawer('detail',5)">👁</button>
+                <button title="编辑" onclick="openDrawer('edit',5)" class="perm-btn" data-perm="agent:update">✏️</button>
+                <button title="版本" onclick="openDrawer('versions',5)">📋</button>
+                <button title="测试" onclick="openDrawer('test',5)">💬</button>
+                <button title="停止" class="perm-btn" data-perm="agent:run">⏹️</button>
+                <button title="删除" class="btn-danger perm-btn" data-perm="agent:delete" onclick="confirmDelete(5)">🗑</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button>◀</button>
+        <button class="active">1</button>
+        <button>2</button>
+        <button>3</button>
+        <span class="dots">...</span>
+        <button>8</button>
+        <button>▶</button>
+        <span style="margin-left:16px;color:#7F8C8D;font-size:13px">共 42 条</span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 详情/编辑/版本/测试抽屉 -->
+<div class="drawer" id="drawer">
+  <div class="drawer-head"><h3 id="drawerTitle">Agent 详情</h3><button class="drawer-close" onclick="closeDrawer()">×</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+
+<!-- 删除确认弹窗 -->
+<div class="modal" id="delModal">
+  <div class="modal-box">
+    <h3>确定删除该 Agent？</h3>
+    <p>删除后将同时移除其所有版本历史与配置，该操作不可恢复。</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeDelModal()">取消</button>
+      <button class="btn btn-danger" id="confirmDelBtn">删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentAgentId = null;
+let currentDrawerMode = 'detail';
+
+function openDrawer(mode, id) {
+  currentDrawerMode = mode;
+  currentAgentId = id;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  renderDrawerContent();
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function renderDrawerContent() {
+  const body = document.getElementById('drawerBody');
+  const title = document.getElementById('drawerTitle');
+  const modes = {detail:'Agent 详情', edit:'编辑 Agent', versions:'版本历史', test:'对话调试'};
+  title.textContent = modes[currentDrawerMode];
+
+  if (currentDrawerMode === 'detail') {
+    body.innerHTML = `
+      <div class="field"><label>名称</label><input value="智能客服-主力" readonly></div>
+      <div class="field"><label>类型</label><input value="Chat（对话型）" readonly></div>
+      <div class="field"><label>关联模型</label><input value="DeepSeek-V3 (DeepSeek)" readonly></div>
+      <div class="field"><label>状态</label><input value="运行中" readonly></div>
+      <div class="field"><label>当前版本</label><input value="v2.1.0 (已发布)" readonly></div>
+      <div class="field"><label>创建者 / 创建时间</label><input value="admin / 2026-11-15 14:32" readonly></div>
+      <div class="field"><label>更新者 / 更新时间</label><input value="admin / 2026-12-10 09:18" readonly></div>
+      <div class="section-title">系统提示词</div>
+      <div class="json-editor" readonly>你是融创集团的智能客服助手，具备产品知识、售后政策、常见问题解答能力。请始终保持专业、友善、耐心的语气。遇到无法回答的问题，引导用户转人工客服或提交工单。</div>
+      <div class="section-title">模型参数</div>
+      <div class="json-editor" readonly>{"temperature":0.3,"top_p":0.9,"max_tokens":2048,"presence_penalty":0,"frequency_penalty":0}</div>
+      <div class="section-title">RAG 检索配置</div>
+      <div class="json-editor" readonly>{"knowledge_base_ids":[1,3],"top_k":5,"score_threshold":0.72,"rerank":true}</div>
+      <div class="section-title">已绑定工具</div>
+      <div class="json-editor" readonly>["query_order_status","create_ticket","search_faq","handoff_human"]</div>
+    `;
+  } else if (currentDrawerMode === 'edit') {
+    body.innerHTML = `
+      <div class="field"><label>名称 <span style="color:#E74C3C">*</span></label><input value="智能客服-主力"></div>
+      <div class="field"><label>类型 <span style="color:#E74C3C">*</span></label>
+        <select><option value="chat">Chat（对话型）</option><option value="code">Code（代码型）</option><option value="rag">RAG（检索增强）</option></select></div>
+      <div class="field"><label>关联模型 <span style="color:#E74C3C">*</span></label>
+        <select><option>DeepSeek-V3 (DeepSeek)</option><option>GPT-4o (OpenAI)</option><option>Claude-3.5-Sonnet (Anthropic)</option><option>Qwen2.5-72B (阿里云)</option></select></div>
+      <div class="section-title">系统提示词</div>
+      <div class="field"><textarea>你是融创集团的智能客服助手，具备产品知识、售后政策、常见问题解答能力。请始终保持专业、友善、耐心的语气。遇到无法回答的问题，引导用户转人工客服或提交工单。</textarea></div>
+      <div class="section-title">模型参数 (JSON)</div>
+      <div class="field"><textarea class="json-editor">{"temperature":0.3,"top_p":0.9,"max_tokens":2048,"presence_penalty":0,"frequency_penalty":0}</textarea></div>
+      <div class="section-title">RAG 检索配置 (JSON)</div>
+      <div class="field"><textarea class="json-editor">{"knowledge_base_ids":[1,3],"top_k":5,"score_threshold":0.72,"rerank":true}</textarea></div>
+      <div class="section-title">绑定工具</div>
+      <div class="field"><textarea class="json-editor">["query_order_status","create_ticket","search_faq","handoff_human"]</textarea><div class="hint">工具名称列表，需在工具管理中已注册并启用</div></div>
+      <div class="field"><label>欢迎语</label><input value="您好！我是融创智能客服助手，有什么可以帮您？"></div>
+      <div class="field"><label>建议问题 (JSON 数组)</label><textarea class="json-editor">["如何查询订单状态？","售后政策是什么？","如何申请退换货？","人工客服在线时间"]</textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid #E8ECF1">
+        <button class="btn btn-secondary" onclick="closeDrawer()">取消</button>
+        <button class="btn btn-primary">保存</button>
+      </div>
+    `;
+  } else if (currentDrawerMode === 'versions') {
+    body.innerHTML = `
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" onclick="switchVerTab('list')">版本列表</button>
+        <button class="drawer-tab" onclick="switchVerTab('publish')">发布新版本 <span class="perm-tag" style="font-size:10px;background:#EBF5FB;color:#3498DB;padding:0 4px;border-radius:3px;margin-left:4px">🔒 agent:publish</span></button>
+        <button class="drawer-tab" onclick="switchVerTab('rollback')">回滚版本 <span class="perm-tag" style="font-size:10px;background:#FEF9E7;color:#F39C12;padding:0 4px;border-radius:3px;margin-left:4px">🔒 agent:rollback</span></button>
+      </div>
+      <div id="verTabContent">
+        <div class="version-list">
+          <div class="version-item">
+            <div class="version-info"><div class="v">v2.1.0</div><div class="m">当前版本 · <span class="badge badge-pub">已发布</span></div><div class="c">2026-12-10 09:18 · admin · 调整 temperature 0.3→0.2，优化 RAG 阈值</div></div>
+            <div class="version-actions">
+              <button class="btn btn-secondary" style="font-size:12px;padding:0 12px">查看详情</button>
+              <button class="btn btn-danger perm-btn" data-perm="agent:rollback" style="font-size:12px;padding:0 12px">回滚到此版本</button>
+            </div>
+          </div>
+          <div class="version-item">
+            <div class="version-info"><div class="v">v2.0.0</div><div class="m"><span class="badge badge-pub">已发布</span></div><div class="c">2026-11-28 16:42 · admin · 新增工具绑定、优化系统提示词</div></div>
+            <div class="version-actions">
+              <button class="btn btn-secondary" style="font-size:12px;padding:0 12px">查看详情</button>
+              <button class="btn btn-danger perm-btn" data-perm="agent:rollback" style="font-size:12px;padding:0 12px">回滚到此版本</button>
+            </div>
+          </div>
+          <div class="version-item">
+            <div class="version-info"><div class="v">v1.0.0</div><div class="m"><span class="badge badge-pub">已发布</span></div><div class="c">2026-11-15 14:32 · admin · 初始版本</div></div>
+            <div class="version-actions">
+              <button class="btn btn-secondary" style="font-size:12px;padding:0 12px">查看详情</button>
+              <button class="btn btn-danger perm-btn" data-perm="agent:rollback" style="font-size:12px;padding:0 12px">回滚到此版本</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (currentDrawerMode === 'test') {
+    body.innerHTML = `
+      <div class="chat-panel" style="height:100%;overflow:hidden">
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg assistant"><div class="avatar">AI</div><div class="bubble">您好！我是融创智能客服助手，有什么可以帮您？</div></div>
+        </div>
+        <div class="chat-input-area">
+          <div class="chat-input-wrap">
+            <textarea id="chatInput" placeholder="输入消息... (Enter 发送，Shift+Enter 换行)"></textarea>
+            <button onclick="sendChat()">➤</button>
+          </div>
+          <button class="trace-btn" onclick="showTrace()">查看本轮 Trace ▼</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function switchVerTab(tab) {
+  document.querySelectorAll('.drawer-tab').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  const content = document.getElementById('verTabContent');
+  if (tab === 'publish') {
+    content.innerHTML = `
+      <div class="field"><label>版本号 <span style="color:#E74C3C">*</span></label><input value="v2.2.0" placeholder="语义化版本，如 v1.2.0"></div>
+      <div class="field"><label>变更日志</label><textarea placeholder="本次发布的主要变更...">1. 优化模型参数 temperature 0.2→0.15
+2. 新增“投诉处理”工具绑定
+3. 调整 RAG 检索 top_k 5→6</textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px">
+        <button class="btn btn-secondary" onclick="switchVerTab('list')">取消</button>
+        <button class="btn btn-primary">发布版本</button>
+      </div>
+    `;
+  } else if (tab === 'rollback') {
+    content.innerHTML = `
+      <div style="padding:20px;background:#FEF9E7;border:1px solid #F5DCC8;border-radius:8px;margin-bottom:16px">
+        <div style="font-weight:600;color:#B05C2A">⚠️ 回滚将把当前配置恢复到选中版本的快照</div>
+        <div style="font-size:13px;color:#8A6D53;margin-top:4px">当前版本 v2.1.0 的配置将被覆盖，建议先在版本列表中预览目标版本内容</div>
+      </div>
+      <div class="field"><label>选择目标版本</label>
+        <select><option value="2.0.0">v2.0.0 (2026-11-28)</option><option value="1.0.0">v1.0.0 (2026-11-15)</option></select></div>
+      <div class="field"><label>回滚原因</label><textarea placeholder="请填写回滚原因..."></textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px">
+        <button class="btn btn-secondary" onclick="switchVerTab('list')">取消</button>
+        <button class="btn btn-danger">确认回滚</button>
+      </div>
+    `;
+  } else {
+    renderDrawerContent();
+  }
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML += `<div class="msg user"><div class="avatar">我</div><div class="bubble">${text}</div></div>`;
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    msgs.innerHTML += `<div class="msg assistant"><div class="avatar">AI</div><div class="bubble">收到您的问题："${text}"。这是模拟回复，实际会调用后端 Agent 运行时接口（SSE 流式返回）。</div></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 500);
+}
+
+function showTrace() {
+  alert('Trace 面板：显示 Prompt 组装、工具调用链路、RAG 检索片段、Token 用量、耗时统计等（需后端对话接口支持）');
+}
+
+function confirmDelete(id) {
+  currentAgentId = id;
+  document.getElementById('delModal').classList.add('open');
+}
+function closeDelModal() {
+  document.getElementById('delModal').classList.remove('open');
+  currentAgentId = null;
+}
+document.getElementById('confirmDelBtn').onclick = () => {
+  alert(`已删除 Agent ID: ${currentAgentId}（演示模式）`);
+  closeDelModal();
+};
+
+// 权限按钮提示
+document.querySelectorAll('.perm-btn').forEach(btn=>{
+  btn.title = btn.title + ' (需权限: ' + btn.dataset.perm + ')';
+});
+
+// Enter 发送
+document.addEventListener('keydown', e=>{
+  if (e.key==='Enter' && !e.shiftKey && document.getElementById('chatInput')===document.activeElement) {
+    e.preventDefault(); sendChat();
+  }
+  if (e.key==='Escape') closeDrawer();
+});
+</script>
+</body>
+</html>

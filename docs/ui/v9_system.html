@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>系统管理（RBAC） — 融创Agent平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F5F6FA;color:#2C3E50;font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#2C3E50;color:#ECF0F1;display:flex;flex-direction:column}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #3A4D62}
+.brand .dot{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand span{font-size:15px;font-weight:600}
+.nav{flex:1;overflow-y:auto;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;color:#AAB8C6;text-decoration:none;font-size:13.5px;transition:.15s}
+.nav-item:hover,.nav-item.active{background:#3A4D62;color:#fff}
+.nav-item i{width:20px;text-align:center;font-size:16px;font-style:normal}
+.nav-group{margin-top:18px;padding-top:14px;border-top:1px solid #3A4D62}
+.nav-group label{font-size:11px;color:#6C8193;text-transform:uppercase;padding:0 14px;margin-bottom:8px;letter-spacing:.5px}
+.user-bar{padding:14px 16px;border-top:1px solid #3A4D62;display:flex;align-items:center;gap:10px}
+.user-bar .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.user-bar .info{flex:1;min-width:0}
+.user-bar .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bar .role{font-size:11px;color:#7F9AB8}
+.main{flex:1;display:flex;flex-direction:column}
+.header{height:60px;background:#fff;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.header h1{font-size:20px;font-weight:600}
+.breadcrumb{font-size:12px;color:#7F8C8D}
+.breadcrumb span{color:#5D6D7E}
+.content{flex:1;padding:28px;overflow-y:auto}
+.mock-banner{background:#FFF9F4;border:1px solid #F5DCC8;border-radius:8px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;color:#8A6D53;line-height:1.7}
+.mock-banner .icon{font-size:20px}
+.panel{background:#fff;border:1px solid #E8ECF1;border-radius:12px;padding:20px 22px;margin-bottom:24px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head h2{font-size:16px;font-weight:600}
+.panel-head .desc{font-size:12px;color:#7F8C8D}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.search-box{flex:1;max-width:360px;position:relative}
+.search-box input{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px 0 40px;font-size:13.5px;outline:none}
+.search-box input:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#95A5A6;font-style:normal;font-size:14px}
+.btn{height:38px;border:none;border-radius:8px;padding:0 20px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff}
+.btn-secondary{background:#fff;border:1px solid #D5DBE3;color:#2C3E50}
+.btn-secondary:hover{border-color:#EFA47F;color:#E67E22}
+.btn-danger{background:#fff;border:1px solid #FADBD8;color:#E74C3C}
+.btn-danger:hover{background:#FDEDEC}
+.table-wrap{border:1px solid #E8ECF1;border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #F0F2F5}
+th{background:#FAFBFC;color:#5D6D7E;font-weight:600;font-size:12px;white-space:nowrap}
+tbody tr:hover{background:#FAFBFC}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:500}
+.badge-run{background:#E8F8F5;color:#1ABC9C}
+.badge-stop{background:#F5F6FA;color:#7F8C8D}
+.badge-pub{background:#EBF5FB;color:#3498DB}
+.badge-draft{background:#FEF9E7;color:#F39C12}
+.tag{font-size:11px;background:#EBF5FB;color:#3498DB;padding:1px 8px;border-radius:4px}
+.code{font-family:Consolas,Menlo,monospace;font-size:12.5px}
+.ops{display:flex;gap:6px}
+.ops button{width:30px;height:30px;border:none;background:transparent;color:#7F8C8D;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ops button:hover{background:#F0F2F5;color:#2C3E50}
+.ops button.disabled{opacity:.4;cursor:not-allowed}
+.ops button.disabled:hover{background:transparent;color:#7F8C8D}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr}}
+.role-card{background:#fff;border:1px solid #E8ECF1;border-radius:12px;padding:18px 20px}
+.role-card .rc-head{display:flex;align-items:baseline;justify-content:space-between}
+.role-card .rc-name{font-weight:600;font-size:15px}
+.role-card .rc-count{font-size:20px;font-weight:600;color:#E67E22}
+.role-card .rc-count small{font-size:11px;color:#95A5A6;font-weight:400;margin-left:2px}
+.role-card .rc-list{font-size:12px;color:#7F8C8D;line-height:2;margin-top:8px}
+.role-card .rc-list .code{background:#F5F6FA;padding:1px 6px;border-radius:4px;color:#5D6D7E}
+.role-card .rc-note{font-size:11.5px;color:#B05C2A;background:#FEF9E7;border-radius:6px;padding:6px 10px;margin-top:10px;line-height:1.7}
+.matrix td.c{text-align:center}
+.matrix tr.group td{background:#FAFBFC;font-weight:600;color:#5D6D7E;font-size:12px}
+.ok{color:#1ABC9C;font-weight:600}
+.no{color:#D5DBE3}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:#5D6D7E;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px;font-size:13.5px;outline:none;background:#fff}
+.field input:focus,.field select:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.field .hint{font-size:12px;color:#95A5A6;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}}
+.checkbox-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.checkbox-list label{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#2C3E50}
+.modal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(44,62,80,.5);opacity:0;visibility:hidden;transition:.2s}
+.modal.open{opacity:1;visibility:visible}
+.modal-box{width:100%;max-width:480px;background:#fff;border-radius:12px;padding:24px;transform:translateY(-20px);transition:.2s}
+.modal.open .modal-box{transform:translateY(0)}
+.modal-box h3{font-size:16px;font-weight:600;margin-bottom:16px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="dot">融</div><span>融创Agent平台</span></div>
+    <nav class="nav">
+      <a class="nav-item" href="v1_dashboard.html"><i>📊</i><span>工作台</span></a>
+      <a class="nav-item" href="v2_agents.html"><i>🤖</i><span>Agent 管理</span></a>
+      <a class="nav-item" href="v3_models.html"><i>🧠</i><span>模型管理</span></a>
+      <a class="nav-item" href="v4_prompts.html"><i>💬</i><span>Prompt 管理</span></a>
+      <a class="nav-item" href="v5_knowledge.html"><i>📚</i><span>知识库</span></a>
+      <a class="nav-item" href="v6_tools.html"><i>🔧</i><span>工具管理</span></a>
+      <div class="nav-group"><label>日志与统计</label>
+        <a class="nav-item" href="v7_conversations.html"><i>💭</i><span>对话日志</span></a>
+        <a class="nav-item" href="v8_analytics.html"><i>📈</i><span>数据统计</span></a>
+      </div>
+      <div class="nav-group"><label>系统管理</label>
+        <a class="nav-item active" href="v9_system.html"><i>👥</i><span>用户管理</span></a>
+        <a class="nav-item" href="v9_system.html#roles"><i>🎭</i><span>角色管理</span></a>
+        <a class="nav-item" href="v9_system.html#perms"><i>🔐</i><span>权限管理</span></a>
+        <a class="nav-item" href="v9_system.html#api-keys"><i>🔑</i><span>API Key</span></a>
+        <a class="nav-item" href="v9_system.html#audit"><i>📋</i><span>审计日志</span></a>
+        <a class="nav-item" href="v9_system.html#alerts"><i>🚨</i><span>告警规则</span></a>
+        <a class="nav-item" href="v9_system.html#settings"><i>⚙️</i><span>系统设置</span></a>
+      </div>
+    </nav>
+    <div class="user-bar"><div class="avatar">A</div><div class="info"><div class="name">admin（超管）</div><div class="role">admin · is_superuser</div></div></div>
+  </aside>
+  <div class="main">
+    <header class="header"><h1>系统管理</h1><div class="breadcrumb"><span>首页</span> / 系统管理</div></header>
+    <main class="content">
+      <div class="mock-banner"><span class="icon">⚠️</span><div><strong>数据来源提示（V3 §1.3 / §11.1）：</strong>用户 / 角色 / 权限三节对接<strong>真实后端</strong>（<code>GET /api/v1/users/search</code>、<code>/roles</code>、<code>/permissions</code> 等）；其接口级权限校验 <code>require_permission</code> 为 V2 迭代目标，尚未实现。API Key / 审计日志 / 告警规则 / 系统设置四节为 <strong>Mock 演示</strong>，后端未排期实现；本期不接权限，任意登录用户可见。</div></div>
+
+      <div class="grid3" id="accounts">
+        <div class="role-card">
+          <div class="rc-head"><span class="rc-name">admin <span class="tag">演示</span></span><span class="rc-count">56<small>权限</small></span></div>
+          <div class="rc-list">is_superuser=True，绕过一切权限检查；同时完整授予 admin 角色全部 56 个编码，保证菜单逻辑对三类账号一致可测。</div>
+          <div class="rc-note">验收预期（§5.10）：全部菜单可见、全部操作可执行。</div>
+        </div>
+        <div class="role-card">
+          <div class="rc-head"><span class="rc-name">operator <span class="tag">演示</span></span><span class="rc-count">44<small>权限</small></span></div>
+          <div class="rc-list">业务 6 模块 42 个编码中<strong>除 <span class="code">agent:delete</span></strong> 外的 41 个 + 系统三件套只读 <span class="code">system:user:list</span> <span class="code">system:role:list</span> <span class="code">system:permission:list</span>。</div>
+          <div class="rc-note">裁定（§12 第 12 条）：不含 agent:delete，以验收清单为准；operator 删除 Agent 应返回 code=403。</div>
+        </div>
+        <div class="role-card">
+          <div class="rc-head"><span class="rc-name">viewer <span class="tag">演示</span></span><span class="rc-count">12<small>权限</small></span></div>
+          <div class="rc-list"><span class="code">agent:read</span> <span class="code">agent:version</span> <span class="code">model:read</span> <span class="code">provider:read</span> <span class="code">prompt:read</span> <span class="code">knowledge:read</span> <span class="code">knowledge:document:read</span> <span class="code">knowledge:segment:read</span> <span class="code">tool:read</span> + 系统三件套 list。</div>
+          <div class="rc-note">全部写操作按钮不可见；直接调创建/删除接口返回 code=403（§5.10）。</div>
+        </div>
+      </div>
+
+      <div class="panel" id="users">
+        <div class="panel-head"><h2>用户管理</h2><span class="desc">GET/POST/DELETE /api/v1/users · 对接真实后端</span></div>
+        <div class="toolbar">
+          <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索用户名、邮箱...（GET /users/search）"></div>
+          <button class="btn btn-primary perm-btn" data-perm="system:user:create" onclick="openModal('userModal')">+ 新建用户 <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 system:user:create</span></button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:48px">#</th><th>用户名</th><th>邮箱</th><th>角色</th><th>超管</th><th>最近登录</th><th>状态</th><th style="width:130px">操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><strong>admin</strong></td><td>admin@rongchuang.example</td><td><span class="badge badge-pub">admin</span></td><td>✔ is_superuser</td><td>2026-12-18 10:24</td><td><span class="badge badge-run">启用</span></td>
+                <td class="ops"><button title="编辑资料（个人设置页，仅需登录）">✏️</button><button title="分配角色" class="perm-btn" data-perm="system:user:assign-role" onclick="openRolesModal('admin')">🎭</button><button title="删除（禁止删除自己的账号，后端将以 code=400 拒绝，§5.6 注）" class="btn-danger disabled">🗑</button></td></tr>
+              <tr><td>2</td><td><strong>operator</strong></td><td>operator@rongchuang.example</td><td><span class="badge badge-pub">operator</span></td><td>—</td><td>2026-12-17 16:02</td><td><span class="badge badge-run">启用</span></td>
+                <td class="ops"><button title="编辑资料（个人设置页，仅需登录）">✏️</button><button title="分配角色" class="perm-btn" data-perm="system:user:assign-role" onclick="openRolesModal('operator')">🎭</button><button title="删除" class="btn-danger perm-btn" data-perm="system:user:delete">🗑</button></td></tr>
+              <tr><td>3</td><td><strong>viewer</strong></td><td>viewer@rongchuang.example</td><td><span class="badge badge-pub">viewer</span></td><td>—</td><td>2026-12-12 09:41</td><td><span class="badge badge-run">启用</span></td>
+                <td class="ops"><button title="编辑资料（个人设置页，仅需登录）">✏️</button><button title="分配角色" class="perm-btn" data-perm="system:user:assign-role" onclick="openRolesModal('viewer')">🎭</button><button title="删除" class="btn-danger perm-btn" data-perm="system:user:delete">🗑</button></td></tr>
+              <tr><td>4</td><td><strong>zhangsan</strong></td><td>zhangsan@rongchuang.example</td><td><span class="badge badge-pub">operator</span></td><td>—</td><td>2026-12-05 14:37</td><td><span class="badge badge-run">启用</span></td>
+                <td class="ops"><button title="编辑资料（个人设置页，仅需登录）">✏️</button><button title="分配角色" class="perm-btn" data-perm="system:user:assign-role" onclick="openRolesModal('zhangsan')">🎭</button><button title="删除" class="btn-danger perm-btn" data-perm="system:user:delete">🗑</button></td></tr>
+              <tr><td>5</td><td><strong>lisi</strong></td><td>lisi@rongchuang.example</td><td><span class="badge badge-draft">viewer</span></td><td>—</td><td>—</td><td><span class="badge badge-stop">停用</span></td>
+                <td class="ops"><button title="编辑资料（个人设置页，仅需登录）">✏️</button><button title="分配角色" class="perm-btn" data-perm="system:user:assign-role" onclick="openRolesModal('lisi')">🎭</button><button title="删除" class="btn-danger perm-btn" data-perm="system:user:delete">🗑</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:12px;color:#95A5A6;margin-top:10px">说明：「编辑资料」走个人设置页 <code>/settings</code>，仅需登录，不消耗权限编码——<code>system:user:update</code> 当前无接口消费，保留作占位（§5.6 注）。</div>
+      </div>
+
+      <div class="panel" id="roles">
+        <div class="panel-head"><h2>角色管理</h2><span class="desc">/api/v1/roles · 对接真实后端 · 预置 3 角色（§5.7）</span></div>
+        <div class="toolbar">
+          <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索角色编码、名称..."></div>
+          <button class="btn btn-primary perm-btn" data-perm="system:role:create">+ 新建角色 <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 system:role:create</span></button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:48px">#</th><th>编码</th><th>名称</th><th>权限数</th><th>说明</th><th style="width:120px">操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><span class="code">admin</span></td><td>管理员</td><td>56</td><td>全部权限编码；持有者通常同时 is_superuser=True</td>
+                <td class="ops"><button title="编辑" class="perm-btn" data-perm="system:role:update">✏️</button><button title="分配权限" class="perm-btn" data-perm="system:role:assign-permission">🔐</button><button title="删除" class="btn-danger perm-btn" data-perm="system:role:delete">🗑</button></td></tr>
+              <tr><td>2</td><td><span class="code">operator</span></td><td>运营人员</td><td>44</td><td>业务权限 41 个（不含 agent:delete）+ 系统三件套只读</td>
+                <td class="ops"><button title="编辑" class="perm-btn" data-perm="system:role:update">✏️</button><button title="分配权限" class="perm-btn" data-perm="system:role:assign-permission">🔐</button><button title="删除" class="btn-danger perm-btn" data-perm="system:role:delete">🗑</button></td></tr>
+              <tr><td>3</td><td><span class="code">viewer</span></td><td>只读访客</td><td>12</td><td>各模块列表/详情只读 + 系统三件套只读（V2 迭代新增角色）</td>
+                <td class="ops"><button title="编辑" class="perm-btn" data-perm="system:role:update">✏️</button><button title="分配权限" class="perm-btn" data-perm="system:role:assign-permission">🔐</button><button title="删除" class="btn-danger perm-btn" data-perm="system:role:delete">🗑</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="perms">
+        <div class="panel-head"><h2>权限管理 · 56 编码全清单与角色-权限矩阵</h2><span class="desc">/api/v1/permissions · 对接真实后端 · 清单以 §5.5 为准</span></div>
+        <div class="toolbar">
+          <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索权限编码、名称..."></div>
+          <button class="btn btn-primary perm-btn" data-perm="system:permission:create">+ 新建权限 <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 system:permission:create</span></button>
+        </div>
+        <div class="table-wrap">
+          <table class="matrix">
+            <thead><tr><th>权限编码</th><th>名称</th><th class="c" style="width:70px">admin</th><th class="c" style="width:80px">operator</th><th class="c" style="width:70px">viewer</th></tr></thead>
+            <tbody>
+              <tr class="group"><td colspan="5">Agent（8）</td></tr>
+              <tr><td><span class="code">agent:read</span></td><td>查看 / 列表 / 详情</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">agent:create</span></td><td>创建 Agent</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">agent:update</span></td><td>编辑 Agent</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">agent:delete</span></td><td>删除 Agent</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">agent:run</span></td><td>启动 / 停止 Agent</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">agent:publish</span></td><td>发布版本</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">agent:version</span></td><td>查看版本历史</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">agent:rollback</span></td><td>回滚版本</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">模型（4）</td></tr>
+              <tr><td><span class="code">model:read</span></td><td>查看模型</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">model:create</span></td><td>创建模型</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">model:update</span></td><td>编辑模型</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">model:delete</span></td><td>删除模型</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">供应商（5）</td></tr>
+              <tr><td><span class="code">provider:read</span></td><td>查看供应商</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">provider:create</span></td><td>创建供应商</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">provider:update</span></td><td>编辑供应商</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">provider:delete</span></td><td>删除供应商</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">provider:test</span></td><td>测试连接</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">Prompt（6）</td></tr>
+              <tr><td><span class="code">prompt:read</span></td><td>查看 Prompt（含版本列表）</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">prompt:create</span></td><td>创建 Prompt</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">prompt:update</span></td><td>编辑 Prompt</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">prompt:delete</span></td><td>删除 Prompt</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">prompt:publish</span></td><td>发布新版本</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">prompt:rollback</span></td><td>回滚版本</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">知识库（13）</td></tr>
+              <tr><td><span class="code">knowledge:read</span></td><td>查看知识库</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">knowledge:create</span></td><td>创建知识库</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:update</span></td><td>编辑知识库</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:delete</span></td><td>删除知识库</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:config</span></td><td>编辑分段 / 检索配置</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:document:upload</span></td><td>上传文档</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:document:read</span></td><td>查看文档列表</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">knowledge:document:delete</span></td><td>删除文档</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:document:retry</span></td><td>重试向量化</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:segment:read</span></td><td>查看分段</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">knowledge:segment:update</span></td><td>编辑分段</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:segment:delete</span></td><td>删除分段</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">knowledge:retrieval-test</span></td><td>检索测试</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">工具（6）</td></tr>
+              <tr><td><span class="code">tool:read</span></td><td>查看工具</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">tool:create</span></td><td>注册工具</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">tool:update</span></td><td>编辑工具</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">tool:delete</span></td><td>删除工具</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">tool:enable</span></td><td>启用 / 禁用工具</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">tool:test</span></td><td>测试工具</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">系统-用户（5）</td></tr>
+              <tr><td><span class="code">system:user:list</span></td><td>查看 / 搜索用户</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">system:user:create</span></td><td>新建用户</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:user:update</span></td><td>编辑用户（占位，暂无接口消费，§5.6 注）</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:user:delete</span></td><td>删除用户</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:user:assign-role</span></td><td>给用户分配角色</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">系统-角色（5）</td></tr>
+              <tr><td><span class="code">system:role:list</span></td><td>查看 / 搜索角色</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">system:role:create</span></td><td>新建角色</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:role:update</span></td><td>编辑角色</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:role:delete</span></td><td>删除角色</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:role:assign-permission</span></td><td>给角色分配权限</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr class="group"><td colspan="5">系统-权限（4）</td></tr>
+              <tr><td><span class="code">system:permission:list</span></td><td>查看 / 搜索权限</td><td class="c ok">✔</td><td class="c ok">✔</td><td class="c ok">✔</td></tr>
+              <tr><td><span class="code">system:permission:create</span></td><td>新建权限编码</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:permission:update</span></td><td>编辑权限编码</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+              <tr><td><span class="code">system:permission:delete</span></td><td>删除权限编码</td><td class="c ok">✔</td><td class="c no">—</td><td class="c no">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="font-size:12px;color:#95A5A6;margin-top:10px">合计 56 个编码：业务模块 42 + 系统管理 14。V1 的 12 条通配码（<span class="code">agent:*</span> 等）全部废弃、清空重灌（§5.7）。旧→新矩阵中 operator 共 44 项、viewer 共 12 项，与 §5.7 一致。</div>
+      </div>
+
+      <div class="panel" id="api-keys">
+        <div class="panel-head"><h2>API Key <span class="badge badge-draft" style="margin-left:6px">Mock · 后端未实现</span></h2><span class="desc">规划中的开放接口凭证（§11.1）</span></div>
+        <div class="toolbar">
+          <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索 Key 名称..."></div>
+          <button class="btn btn-primary">+ 创建 API Key</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:48px">#</th><th>名称</th><th>Key 前缀</th><th>有效期</th><th>创建时间</th><th>状态</th><th style="width:110px">操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>生产环境集成</td><td><span class="code">rc-prod-8f3a…</span></td><td>2027-06-30</td><td>2026-06-30</td><td><span class="badge badge-run">启用</span></td><td class="ops"><button title="编辑">✏️</button><button title="吊销" class="btn-danger">⛔</button></td></tr>
+              <tr><td>2</td><td>报表导出（只读）</td><td><span class="code">rc-ro-2c91…</span></td><td>2026-12-31</td><td>2026-10-01</td><td><span class="badge badge-run">启用</span></td><td class="ops"><button title="编辑">✏️</button><button title="吊销" class="btn-danger">⛔</button></td></tr>
+              <tr><td>3</td><td>测试脚本</td><td><span class="code">rc-test-77bd…</span></td><td>2026-09-30</td><td>2026-03-22</td><td><span class="badge badge-stop">已吊销</span></td><td class="ops"><button title="查看">👁</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="audit">
+        <div class="panel-head"><h2>审计日志 <span class="badge badge-draft" style="margin-left:6px">Mock · 后端未实现</span></h2><span class="desc">规划中的操作留痕（§11.1）</span></div>
+        <div class="toolbar">
+          <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索操作人、动作..."></div>
+          <select class="btn btn-secondary" style="height:38px;padding:0 12px"><option value="">近 7 日</option><option>近 30 日</option><option>全部</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>结果</th></tr></thead>
+            <tbody>
+              <tr><td>2026-12-18 10:24:31</td><td>admin</td><td>登录</td><td>—</td><td><span class="badge badge-run">成功</span></td></tr>
+              <tr><td>2026-12-18 09:58:02</td><td>operator</td><td>agent:update</td><td>智能客服-主力（v2.1.0）</td><td><span class="badge badge-run">成功</span></td></tr>
+              <tr><td>2026-12-17 22:11:47</td><td>viewer</td><td>agent:delete</td><td>废弃测试 Agent #17</td><td><span class="badge badge-draft">403 拒绝</span></td></tr>
+              <tr><td>2026-12-17 16:02:15</td><td>admin</td><td>system:role:assign-permission</td><td>operator（新增 tool:test）</td><td><span class="badge badge-run">成功</span></td></tr>
+              <tr><td>2026-12-16 11:30:08</td><td>unknown</td><td>登录</td><td>root（密码错误 ×5）</td><td><span class="badge badge-stop">失败</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="alerts">
+        <div class="panel-head"><h2>告警规则 <span class="badge badge-draft" style="margin-left:6px">Mock · 后端未实现</span></h2><span class="desc">规划中的监控告警（§11.1）</span></div>
+        <div class="toolbar">
+          <div class="panel-head" style="margin:0"><span class="desc">规则触发后进入工作台「告警提醒」（v1）</span></div>
+          <button class="btn btn-primary">+ 新建规则</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="width:48px">#</th><th>规则名称</th><th>条件</th><th>通知渠道</th><th>状态</th><th style="width:110px">操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Agent 成功率骤降</td><td>任一运行中 Agent 成功率 &lt; 80% 持续 5 分钟</td><td>企业微信 · 邮件</td><td><span class="badge badge-run">启用</span></td><td class="ops"><button title="编辑">✏️</button><button title="停用">⏹️</button></td></tr>
+              <tr><td>2</td><td>知识库向量化失败</td><td>单知识库失败文档数 ≥ 3</td><td>企业微信</td><td><span class="badge badge-run">启用</span></td><td class="ops"><button title="编辑">✏️</button><button title="停用">⏹️</button></td></tr>
+              <tr><td>3</td><td>存储容量预警</td><td>knowledge-docs 桶剩余空间 &lt; 15%</td><td>邮件</td><td><span class="badge badge-run">启用</span></td><td class="ops"><button title="编辑">✏️</button><button title="停用">⏹️</button></td></tr>
+              <tr><td>4</td><td>供应商连通性</td><td>provider:test 连续 3 次失败</td><td>企业微信</td><td><span class="badge badge-stop">停用</span></td><td class="ops"><button title="编辑">✏️</button><button title="启用">▶️</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" id="settings">
+        <div class="panel-head"><h2>系统设置 <span class="badge badge-draft" style="margin-left:6px">Mock · 后端未实现</span></h2><span class="desc">全局配置，区别于个人设置 <code>/settings</code>（§6.3）</span></div>
+        <div class="grid2">
+          <div class="field"><label>平台名称</label><input value="融创Agent平台"></div>
+          <div class="field"><label>会话有效期（分钟）</label><input value="30"><div class="hint">当前硬编码于 jwt_utils（§4.7），正式部署前应移入配置</div></div>
+          <div class="field"><label>登录失败锁定阈值（次）</label><input value="5"></div>
+          <div class="field"><label>文档上传大小上限（MB）</label><input value="50"></div>
+          <div class="field"><label>默认分段策略</label><select><option>按标题层级切分（chunk_size 512 / overlap 64）</option><option>固定长度切分</option></select></div>
+          <div class="field"><label>默认检索参数</label><select><option>top_k 5 · score_threshold 0.72</option><option>top_k 3 · score_threshold 0.80</option></select></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:10px">
+          <button class="btn btn-secondary">重置</button>
+          <button class="btn btn-primary">保存设置</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 新建用户弹窗 -->
+<div class="modal" id="userModal">
+  <div class="modal-box">
+    <h3>新建用户</h3>
+    <div class="field"><label>用户名 <span style="color:#E74C3C">*</span></label><input placeholder="字母数字，2-32 位"></div>
+    <div class="field"><label>邮箱 <span style="color:#E74C3C">*</span></label><input placeholder="user@rongchuang.example"></div>
+    <div class="field"><label>初始密码 <span style="color:#E74C3C">*</span></label><input type="password" placeholder="至少 6 位，bcrypt 加密存储"></div>
+    <div class="field"><label>分配角色</label>
+      <div class="checkbox-list">
+        <label><input type="checkbox" value="admin"> admin · 管理员</label>
+        <label><input type="checkbox" value="operator" checked> operator · 运营人员</label>
+        <label><input type="checkbox" value="viewer"> viewer · 只读访客</label>
+      </div>
+      <div class="hint">创建时分配角色 = system:user:create；事后修改走 PUT /users/{id}/roles = system:user:assign-role</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModals()">取消</button>
+      <button class="btn btn-primary" onclick="saveUser()">创建用户</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分配角色弹窗 -->
+<div class="modal" id="rolesModal">
+  <div class="modal-box">
+    <h3>为 <span id="rolesModalUser"></span> 分配角色</h3>
+    <div class="checkbox-list">
+      <label><input type="checkbox" value="admin"> admin · 管理员（56）</label>
+      <label><input type="checkbox" value="operator"> operator · 运营人员（44）</label>
+      <label><input type="checkbox" value="viewer"> viewer · 只读访客（12）</label>
+    </div>
+    <div class="hint" style="font-size:12px;color:#95A5A6;margin-top:10px">保存即 PUT /api/v1/users/{id}/roles（需 system:user:assign-role）。权限变更在用户重新登录后生效（§6.8 / N4）。</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModals()">取消</button>
+      <button class="btn btn-primary" onclick="saveRoles()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModals(){ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); }
+function openRolesModal(user){
+  document.getElementById('rolesModalUser').textContent = user;
+  openModal('rolesModal');
+}
+function saveUser(){ alert('已创建用户（演示模式，需 system:user:create）'); closeModals(); }
+function saveRoles(){ alert('角色分配已保存（演示模式，需 system:user:assign-role）'); closeModals(); }
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeModals(); });
+
+// 权限按钮提示
+document.querySelectorAll('.perm-btn').forEach(btn=>{
+  btn.title = btn.title + ' (需权限: ' + btn.dataset.perm + ')';
+});
+</script>
+</body>
+</html>

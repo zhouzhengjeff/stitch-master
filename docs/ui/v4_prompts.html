@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Prompt 管理 — 融创Agent平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F5F6FA;color:#2C3E50;font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#2C3E50;color:#ECF0F1;display:flex;flex-direction:column}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #3A4D62}
+.brand .dot{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand span{font-size:15px;font-weight:600}
+.nav{flex:1;overflow-y:auto;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;color:#AAB8C6;text-decoration:none;font-size:13.5px;transition:.15s}
+.nav-item:hover,.nav-item.active{background:#3A4D62;color:#fff}
+.nav-item i{width:20px;text-align:center;font-size:16px;font-style:normal}
+.nav-group{margin-top:18px;padding-top:14px;border-top:1px solid #3A4D62}
+.nav-group label{font-size:11px;color:#6C8193;text-transform:uppercase;padding:0 14px;margin-bottom:8px;letter-spacing:.5px}
+.user-bar{padding:14px 16px;border-top:1px solid #3A4D62;display:flex;align-items:center;gap:10px}
+.user-bar .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.user-bar .info{flex:1;min-width:0}
+.user-bar .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bar .role{font-size:11px;color:#7F9AB8}
+.main{flex:1;display:flex;flex-direction:column}
+.header{height:60px;background:#fff;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.header h1{font-size:20px;font-weight:600}
+.breadcrumb{font-size:12px;color:#7F8C8D}
+.content{flex:1;padding:28px;overflow-y:auto}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid #E8ECF1;padding-bottom:4px}
+.tab{padding:10px 20px;font-size:13.5px;color:#7F8C8D;border:none;background:transparent;cursor:pointer;border-radius:6px 6px 0 0;font-weight:500}
+.tab.active{color:#EFA47F;border-bottom:2px solid #EFA47F;margin-bottom:-1px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.search-box{flex:1;max-width:360px;position:relative}
+.search-box input{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px 0 40px;font-size:13.5px;outline:none}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#95A5A6;font-style:normal;font-size:14px}
+.btn{height:38px;border:none;border-radius:8px;padding:0 20px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff}
+.btn-secondary{background:#fff;border:1px solid #D5DBE3;color:#2C3E50}
+.btn-secondary:hover{border-color:#EFA47F;color:#E67E22}
+.btn-ghost{background:transparent;color:#5D6D7E;border:1px solid transparent}
+.btn-ghost:hover{background:#F0F2F5}
+.btn-danger{background:#fff;border:1px solid #FADBD8;color:#E74C3C}
+.btn-danger:hover{background:#FDEDEC}
+.table-wrap{background:#fff;border:1px solid #E8ECF1;border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #F0F2F5}
+th{background:#FAFBFC;color:#5D6D7E;font-weight:600;font-size:12px;white-space:nowrap}
+tbody tr:hover{background:#FAFBFC}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:500}
+.badge-pub{background:#EBF5FB;color:#3498DB}
+.badge-draft{background:#FEF9E7;color:#F39C12}
+.badge-arch{background:#F5F6FA;color:#7F8C8D}
+.ops{display:flex;gap:6px}
+.ops button{width:30px;height:30px;border:none;background:transparent;color:#7F8C8D;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ops button:hover{background:#F0F2F5;color:#2C3E50}
+.ops button.disabled{opacity:.4;cursor:not-allowed}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px}
+.pagination button{height:32px;min-width:32px;border:1px solid #D5DBE3;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:#2C3E50}
+.pagination button:hover:not(:disabled){border-color:#EFA47F;color:#E67E22}
+.pagination button.active{background:#EFA47F;border-color:#EFA47F;color:#fff}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.drawer{position:fixed;top:0;right:-560px;width:560px;height:100vh;background:#fff;box-shadow:-4px 0 24px rgba(44,62,80,.12);z-index:1000;transition:right .3s ease;display:flex;flex-direction:column}
+.drawer.open{right:0}
+.drawer-head{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #E8ECF1}
+.drawer-head h3{font-size:16px;font-weight:600}
+.drawer-close{width:36px;height:36px;border:none;background:transparent;color:#95A5A6;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.drawer-close:hover{background:#F0F2F5;color:#2C3E50}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.drawer-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid #E8ECF1;padding-bottom:4px}
+.drawer-tab{padding:8px 16px;font-size:13px;color:#7F8C8D;border:none;background:transparent;cursor:pointer;border-radius:6px 6px 0 0;font-weight:500}
+.drawer-tab.active{color:#EFA47F;border-bottom:2px solid #EFA47F;margin-bottom:-1px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:#5D6D7E;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px;font-size:13.5px;outline:none;background:#fff}
+.field textarea{height:100px;resize:vertical;padding:10px 12px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.field .hint{font-size:12px;color:#95A5A6;margin-top:4px}
+.field-row{display:flex;gap:12px}
+.field-row .field{flex:1}
+.section-title{font-size:14px;font-weight:600;margin:20px 0 12px;color:#2C3E50;display:flex;align-items:center;gap:8px}
+.variable-list{display:flex;flex-direction:column;gap:10px}
+.variable-item{display:flex;gap:8px;align-items:center;padding:10px;background:#FAFBFC;border:1px solid #E8ECF1;border-radius:8px}
+.variable-item input{flex:1;height:36px;border:1px solid #D5DBE3;border-radius:6px;padding:0 10px;font-size:13px}
+.variable-item select{height:36px;border:1px solid #D5DBE3;border-radius:6px;padding:0 10px;font-size:13px;background:#fff}
+.variable-item button{width:30px;height:30px;border:none;background:#FADBD8;color:#E74C3C;border-radius:6px;cursor:pointer}
+.variable-item button:hover{background:#FDEDEC}
+.version-list{display:flex;flex-direction:column;gap:10px}
+.version-item{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#FAFBFC;border:1px solid #E8ECF1;border-radius:10px}
+.version-info .v{font-weight:600;font-size:13.5px}
+.version-info .m{font-size:12px;color:#7F8C8D;margin-top:2px}
+.version-info .c{font-size:12px;color:#95A5A6;margin-top:4px}
+.version-actions{display:flex;gap:8px}
+.overlay{position:fixed;inset:0;background:rgba(44,62,80,.45);z-index:999;opacity:0;visibility:hidden;transition:.2s}
+.overlay.open{opacity:1;visibility:visible}
+.modal{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(44,62,80,.5);opacity:0;visibility:hidden;transition:.2s}
+.modal.open{opacity:1;visibility:visible}
+.modal-box{width:100%;max-width:480px;background:#fff;border-radius:12px;padding:24px;transform:translateY(-20px);transition:.2s}
+.modal.open .modal-box{transform:translateY(0)}
+.modal-box h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.modal-box p{color:#7F8C8D;font-size:13.5px;margin-bottom:20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="dot">融</div><span>融创Agent平台</span></div>
+    <nav class="nav">
+      <a class="nav-item" href="v1_dashboard.html"><i>📊</i><span>工作台</span></a>
+      <a class="nav-item" href="v2_agents.html"><i>🤖</i><span>Agent 管理</span></a>
+      <a class="nav-item" href="v3_models.html"><i>🧠</i><span>模型管理</span></a>
+      <a class="nav-item active" href="v4_prompts.html"><i>💬</i><span>Prompt 管理</span></a>
+      <a class="nav-item" href="v5_knowledge.html"><i>📚</i><span>知识库</span></a>
+      <a class="nav-item" href="v6_tools.html"><i>🔧</i><span>工具管理</span></a>
+      <div class="nav-group"><label>日志与统计</label>
+        <a class="nav-item" href="v7_conversations.html"><i>💭</i><span>对话日志</span></a>
+        <a class="nav-item" href="v8_analytics.html"><i>📈</i><span>数据统计</span></a>
+      </div>
+      <div class="nav-group"><label>系统管理</label>
+        <a class="nav-item" href="v9_system.html"><i>👥</i><span>用户管理</span></a>
+        <a class="nav-item" href="v9_system.html#roles"><i>🎭</i><span>角色管理</span></a>
+        <a class="nav-item" href="v9_system.html#perms"><i>🔐</i><span>权限管理</span></a>
+        <a class="nav-item" href="v9_system.html#api-keys"><i>🔑</i><span>API Key</span></a>
+        <a class="nav-item" href="v9_system.html#audit"><i>📋</i><span>审计日志</span></a>
+        <a class="nav-item" href="v9_system.html#alerts"><i>🚨</i><span>告警规则</span></a>
+        <a class="nav-item" href="v9_system.html#settings"><i>⚙️</i><span>系统设置</span></a>
+      </div>
+    </nav>
+    <div class="user-bar"><div class="avatar">A</div><div class="info"><div class="name">admin（超管）</div><div class="role">admin · is_superuser</div></div></div>
+  </aside>
+  <div class="main">
+    <header class="header"><h1>Prompt 管理</h1><div class="breadcrumb"><span>首页</span> / Prompt 管理</div></header>
+    <main class="content">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('list')">Prompt 列表</button>
+        <button class="tab" onclick="switchTab('versions')">版本历史 <span class="perm-tag" style="font-size:10px;background:#EBF5FB;color:#3498DB;padding:0 4px;border-radius:3px;margin-left:4px">🔒 prompt:read</span></button>
+      </div>
+      <div id="tabContent">
+        <!-- Prompt 列表 -->
+        <div id="listTab">
+          <div class="toolbar">
+            <div class="search-box"><i>🔍</i><input type="text" placeholder="搜索名称、标签、变量..."></div>
+            <div style="display:flex;gap:10px">
+              <select class="btn btn-secondary" style="height:38px;padding:0 12px"><option value="">全部状态</option><option>已发布</option><option>草稿</option><option>归档</option></select>
+              <button class="btn btn-primary" onclick="openDrawer('create')"><span>+</span> 新建 Prompt <span class="perm-tag" style="font-size:10px;background:rgba(255,255,255,.2);padding:0 4px;border-radius:3px;margin-left:4px">🔒 prompt:create</span></button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:48px">#</th><th>名称</th><th>标签</th><th>变量</th><th>当前版本</th><th>状态</th><th>更新时间</th><th style="width:160px">操作</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>智能客服系统提示词</strong><br><span style="font-size:11px;color:#95A5A6">核心业务客服 Agent 使用</span></td><td><span style="font-size:11px;background:#EBF5FB;color:#3498DB;padding:1px 8px;border-radius:4px">客服</span><span style="font-size:11px;background:#E8F8F5;color:#1ABC9C;padding:1px 8px;border-radius:4px;margin-left:4px">RAG</span></td><td>3 个</td><td>v2.1.0</td><td><span class="badge badge-pub">已发布</span></td><td>2026-12-10</td><td class="ops"><button onclick="openDrawer('detail',1)">👁</button><button onclick="openDrawer('edit',1)" class="perm-btn" data-perm="prompt:update">✏️</button><button onclick="openDrawer('versions',1)">📋</button><button class="perm-btn" data-perm="prompt:delete" onclick="confirmDel(1)">🗑</button></td></tr>
+                <tr><td>2</td><td><strong>代码生成通用模板</strong><br><span style="font-size:11px;color:#95A5A6">代码补全、重构、单测生成</span></td><td><span style="font-size:11px;background:#E8F8F5;color:#1ABC9C;padding:1px 8px;border-radius:4px">代码</span><span style="font-size:11px;background:#FEF9E7;color:#F39C12;padding:1px 8px;border-radius:4px;margin-left:4px">Function Calling</span></td><td>5 个</td><td>v1.3.0</td><td><span class="badge badge-pub">已发布</span></td><td>2026-12-05</td><td class="ops"><button onclick="openDrawer('detail',2)">👁</button><button onclick="openDrawer('edit',2)" class="perm-btn" data-perm="prompt:update">✏️</button><button onclick="openDrawer('versions',2)">📋</button><button class="perm-btn" data-perm="prompt:delete" onclick="confirmDel(2)">🗑</button></td></tr>
+                <tr><td>3</td><td><strong>SQL 生成专用 Prompt</strong><br><span style="font-size:11px;color:#95A5A6">自然语言转 SQL，含 Schema 注入</span></td><td><span style="font-size:11px;background:#E8F8F5;color:#1ABC9C;padding:1px 8px;border-radius:4px">SQL</span></td><td>4 个</td><td>v0.9.0</td><td><span class="badge badge-draft">草稿</span></td><td>2026-11-28</td><td class="ops"><button onclick="openDrawer('detail',3)">👁</button><button onclick="openDrawer('edit',3)" class="perm-btn" data-perm="prompt:update">✏️</button><button onclick="openDrawer('versions',3)">📋</button><button class="perm-btn" data-perm="prompt:delete" onclick="confirmDel(3)">🗑</button></td></tr>
+                <tr><td>4</td><td><strong>内容创作营销文案</strong><br><span style="font-size:11px;color:#95A5A6">公众号、小红书、视频脚本</span></td><td><span style="font-size:11px;background:#EBF5FB;color:#3498DB;padding:1px 8px;border-radius:4px">营销</span><span style="font-size:11px;background:#FEF9E7;color:#F39C12;padding:1px 8px;border-radius:4px;margin-left:4px">创意</span></td><td>6 个</td><td>v1.2.0</td><td><span class="badge badge-pub">已发布</span></td><td>2026-12-08</td><td class="ops"><button onclick="openDrawer('detail',4)">👁</button><button onclick="openDrawer('edit',4)" class="perm-btn" data-perm="prompt:update">✏️</button><button onclick="openDrawer('versions',4)">📋</button><button class="perm-btn" data-perm="prompt:delete" onclick="confirmDel(4)">🗑</button></td></tr>
+                <tr><td>5</td><td><strong>合同风险审核模板</strong><br><span style="font-size:11px;color:#95A5A6">法律条款提取与风险点识别</span></td><td><span style="font-size:11px;background:#FEF9E7;color:#F39C12;padding:1px 8px;border-radius:4px">法务</span><span style="font-size:11px;background:#E8F8F5;color:#1ABC9C;padding:1px 8px;border-radius:4px;margin-left:4px">RAG</span></td><td>8 个</td><td>v1.0.0</td><td><span class="badge badge-pub">已发布</span></td><td>2026-11-15</td><td class="ops"><button onclick="openDrawer('detail',5)">👁</button><button onclick="openDrawer('edit',5)" class="perm-btn" data-perm="prompt:update">✏️</button><button onclick="openDrawer('versions',5)">📋</button><button class="perm-btn" data-perm="prompt:delete" onclick="confirmDel(5)">🗑</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination"><button>◀</button><button class="active">1</button><button>2</button><span class="dots">...</span><button>6</button><button>▶</button><span style="margin-left:16px;color:#7F8C8D;font-size:13px">共 28 条</span></div>
+        </div>
+
+        <!-- 版本历史 -->
+        <div id="versionsTab" style="display:none">
+          <div class="toolbar"><div class="search-box"><i>🔍</i><input type="text" placeholder="搜索版本号、变更人..."></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:48px">#</th><th>Prompt</th><th>版本</th><th>变更人</th><th>变更时间</th><th>变更摘要</th><th style="width:120px">操作</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>智能客服系统提示词</td><td><span class="badge badge-pub">v2.1.0</span></td><td>admin</td><td>2026-12-10 09:18</td><td>调整 temperature 0.3→0.2，优化 RAG 检索阈值</td><td class="ops"><button class="perm-btn" data-perm="prompt:rollback">↩️ 回滚</button></td></tr>
+                <tr><td>2</td><td>智能客服系统提示词</td><td><span class="badge badge-pub">v2.0.0</span></td><td>admin</td><td>2026-11-28 16:42</td><td>新增工具绑定、优化系统提示词结构</td><td class="ops"><button class="perm-btn" data-perm="prompt:rollback">↩️ 回滚</button></td></tr>
+                <tr><td>3</td><td>代码生成通用模板</td><td><span class="badge badge-pub">v1.3.0</span></td><td>admin</td><td>2026-12-05 14:20</td><td>新增 TypeScript 类型提示、优化单测生成逻辑</td><td class="ops"><button class="perm-btn" data-perm="prompt:rollback">↩️ 回滚</button></td></tr>
+                <tr><td>4</td><td>代码生成通用模板</td><td><span class="badge badge-pub">v1.2.0</span></td><td>admin</td><td>2026-11-20 11:05</td><td>支持 Function Calling 参数校验</td><td class="ops"><button class="perm-btn" data-perm="prompt:rollback">↩️ 回滚</button></td></tr>
+                <tr><td>5</td><td>内容创作营销文案</td><td><span class="badge badge-pub">v1.2.0</span></td><td>admin</td><td>2026-12-08 10:30</td><td>新增小红书风格模板、调整语气参数</td><td class="ops"><button class="perm-btn" data-perm="prompt:rollback">↩️ 回滚</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination"><button>◀</button><button class="active">1</button><button>2</button><span class="dots">...</span><button>8</button><button>▶</button><span style="margin-left:16px;color:#7F8C8D;font-size:13px">共 42 条</span></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Prompt 详情/编辑/版本抽屉 -->
+<div class="drawer" id="promptDrawer">
+  <div class="drawer-head"><h3 id="promptDrawerTitle">Prompt 详情</h3><button class="drawer-close" onclick="closePromptDrawer()">×</button></div>
+  <div class="drawer-body" id="promptDrawerBody"></div>
+</div>
+<div class="overlay" id="promptOverlay" onclick="closePromptDrawer()"></div>
+
+<!-- 删除确认 -->
+<div class="modal" id="delModal">
+  <div class="modal-box"><h3>确定删除该 Prompt？</h3><p>删除后将同时移除其所有版本历史，该操作不可恢复。</p><div class="modal-actions"><button class="btn btn-secondary" onclick="closeDelModal()">取消</button><button class="btn btn-danger" id="confirmDelBtn">删除</button></div></div>
+</div>
+
+<script>
+let delTarget=null;
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  event.target.closest('.tab').classList.add('active');
+  document.getElementById('listTab').style.display = tab==='list'?'block':'none';
+  document.getElementById('versionsTab').style.display = tab==='versions'?'block':'none';
+}
+function openDrawer(mode,id) {
+  const body=document.getElementById('promptDrawerBody');
+  const title=document.getElementById('promptDrawerTitle');
+  const modes={create:'新建 Prompt',detail:'Prompt 详情',edit:'编辑 Prompt',versions:'版本历史'};
+  title.textContent = modes[mode];
+  if (mode==='create' || mode==='edit') {
+    body.innerHTML = `
+      <div class="field"><label>名称 <span style="color:#E74C3C">*</span></label><input ${id?'value="'+(id===1?'智能客服系统提示词':id===2?'代码生成通用模板':id===3?'SQL 生成专用 Prompt':id===4?'内容创作营销文案':'合同风险审核模板')+'"':''} placeholder="如 智能客服系统提示词"></div>
+      <div class="field"><label>标签</label><input placeholder="客服, RAG, Function Calling (逗号分隔)"><div class="hint">用于分类筛选</div></div>
+      <div class="section-title">变量定义</div>
+      <div class="variable-list" id="varList">
+        <div class="variable-item"><input placeholder="变量名" value="${mode==='edit'&&id===1?'product':'customer_name'}"><select><option value="string" selected>String</option><option value="number">Number</option><option value="boolean">Boolean</option><option value="array">Array</option><option value="object">Object</option></select><input placeholder="默认值" value="${mode==='edit'&&id===1?'融创产品手册':''}"><button>×</button></div>
+        <div class="variable-item"><input placeholder="变量名" value="${mode==='edit'&&id===1?'policy':'issue_type'}"><select><option value="string" selected>String</option><option value="number">Number</option><option value="boolean">Boolean</option></select><input placeholder="默认值" value="${mode==='edit'&&id===1?'售后政策 v2.3':''}"><button>×</button></div>
+        <div class="variable-item"><input placeholder="变量名" value="${mode==='edit'&&id===1?'faq':'language'}"><select><option value="string" selected>String</option><option value="number">Number</option></select><input placeholder="默认值" value="${mode==='edit'&&id===1?'常见问题库':''}"><button>×</button></div>
+      </div>
+      <button class="btn btn-secondary" style="width:fit-content" onclick="addVar()">+ 添加变量</button>
+      <div class="section-title">模板内容</div>
+      <div class="field"><textarea style="min-height:220px;font-family:monospace;font-size:13px;line-height:1.7">${mode==='edit'&&id===1?`你是融创集团的智能客服助手，具备产品知识、售后政策、常见问题解答能力。
+
+## 产品知识
+{{product}}
+
+## 售后政策
+{{policy}}
+
+## 常见问题
+{{faq}}
+
+请始终保持专业、友善、耐心的语气。遇到无法回答的问题，引导用户转人工客服或提交工单。当前对话语言：{{language}}`:`# 请编写 Prompt 模板，使用 {{variable_name}} 语法引用变量
+
+## 角色定义
+你是 {{role}}，专注于 {{domain}} 领域。
+
+## 任务说明
+{{task_description}}
+
+## 输入参数
+{{input_data}}
+
+## 输出要求
+- 格式：{{output_format}}
+- 语言：{{language}}
+- 长度：{{max_length}} 字以内`}</textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:16px;border-top:1px solid #E8ECF1"><button class="btn btn-secondary" onclick="closePromptDrawer()">取消</button><button class="btn btn-primary">${mode==='create'?'创建':'保存'}</button></div>
+    `;
+  } else if (mode==='detail') {
+    body.innerHTML = `
+      <div class="field"><label>名称</label><input value="智能客服系统提示词" readonly></div>
+      <div class="field"><label>标签</label><input value="客服, RAG" readonly></div>
+      <div class="field"><label>当前版本</label><input value="v2.1.0 (已发布)" readonly></div>
+      <div class="field"><label>创建者 / 创建时间</label><input value="admin / 2026-11-15 14:32" readonly></div>
+      <div class="field"><label>更新者 / 更新时间</label><input value="admin / 2026-12-10 09:18" readonly></div>
+      <div class="section-title">变量定义 (3 个)</div>
+      <div style="padding:0 4px"><div style="font-size:12.5px;padding:6px 0;color:#5D6D7E"><strong>product</strong> (String) = 融创产品手册</div><div style="font-size:12.5px;padding:6px 0;color:#5D6D7E"><strong>policy</strong> (String) = 售后政策 v2.3</div><div style="font-size:12.5px;padding:6px 0;color:#5D6D7E"><strong>faq</strong> (String) = 常见问题库</div></div>
+      <div class="section-title">模板内容</div>
+      <div class="field"><textarea readonly style="min-height:220px;font-family:monospace;font-size:13px;line-height:1.7;background:#FAFBFC">你是融创集团的智能客服助手，具备产品知识、售后政策、常见问题解答能力。
+
+## 产品知识
+{{product}}
+
+## 售后政策
+{{policy}}
+
+## 常见问题
+{{faq}}
+
+请始终保持专业、友善、耐心的语气。遇到无法回答的问题，引导用户转人工客服或提交工单。当前对话语言：{{language}}</textarea></div>
+    `;
+  } else if (mode==='versions') {
+    body.innerHTML = `
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" onclick="switchVerTab('list')">版本列表</button>
+        <button class="drawer-tab" onclick="switchVerTab('publish')">发布新版本 <span class="perm-tag" style="font-size:10px;background:#EBF5FB;color:#3498DB;padding:0 4px;border-radius:3px;margin-left:4px">🔒 prompt:publish</span></button>
+        <button class="drawer-tab" onclick="switchVerTab('rollback')">回滚版本 <span class="perm-tag" style="font-size:10px;background:#FEF9E7;color:#F39C12;padding:0 4px;border-radius:3px;margin-left:4px">🔒 prompt:rollback</span></button>
+      </div>
+      <div id="verTabContent">
+        <div class="version-list">
+          <div class="version-item"><div class="version-info"><div class="v">v2.1.0</div><div class="m">当前版本 · <span class="badge badge-pub">已发布</span></div><div class="c">2026-12-10 09:18 · admin · 调整 temperature 0.3→0.2，优化 RAG 阈值</div></div><div class="version-actions"><button class="btn btn-secondary" style="font-size:12px;padding:0 12px">查看详情</button><button class="btn btn-danger perm-btn" data-perm="prompt:rollback" style="font-size:12px;padding:0 12px">回滚到此版本</button></div></div>
+          <div class="version-item"><div class="version-info"><div class="v">v2.0.0</div><div class="m"><span class="badge badge-pub">已发布</span></div><div class="c">2026-11-28 16:42 · admin · 新增工具绑定、优化系统提示词</div></div><div class="version-actions"><button class="btn btn-secondary" style="font-size:12px;padding:0 12px">查看详情</button><button class="btn btn-danger perm-btn" data-perm="prompt:rollback" style="font-size:12px;padding:0 12px">回滚到此版本</button></div></div>
+          <div class="version-item"><div class="version-info"><div class="v">v1.0.0</div><div class="m"><span class="badge badge-pub">已发布</span></div><div class="c">2026-11-15 14:32 · admin · 初始版本</div></div><div class="version-actions"><button class="btn btn-secondary" style="font-size:12px;padding:0 12px">查看详情</button><button class="btn btn-danger perm-btn" data-perm="prompt:rollback" style="font-size:12px;padding:0 12px">回滚到此版本</button></div></div>
+        </div>
+      </div>
+    `;
+  }
+  document.getElementById('promptDrawer').classList.add('open');
+  document.getElementById('promptOverlay').classList.add('open');
+}
+function closePromptDrawer() {document.getElementById('promptDrawer').classList.remove('open');document.getElementById('promptOverlay').classList.remove('open');}
+function addVar() {const c=document.getElementById('varList');c.innerHTML+=`<div class="variable-item"><input placeholder="变量名"><select><option value="string">String</option><option value="number">Number</option><option value="boolean">Boolean</option><option value="array">Array</option><option value="object">Object</option></select><input placeholder="默认值"><button>×</button></div>`;c.lastElementChild.querySelector('button').onclick=e=>e.target.closest('.variable-item').remove();}
+function switchVerTab(tab) {
+  document.querySelectorAll('.drawer-tab').forEach(b=>b.classList.remove('active'));
+  event.target.closest('.drawer-tab').classList.add('active');
+  const c=document.getElementById('verTabContent');
+  if(tab==='publish'){c.innerHTML=`<div class="field"><label>版本号 <span style="color:#E74C3C">*</span></label><input value="v2.2.0" placeholder="语义化版本"></div><div class="field"><label>变更日志</label><textarea placeholder="本次发布的主要变更...">1. 新增多语言支持参数\n2. 优化 RAG 检索策略\n3. 调整默认温度参数</textarea></div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px"><button class="btn btn-secondary" onclick="switchVerTab('list')">取消</button><button class="btn btn-primary">发布版本</button></div>`;}
+  else if(tab==='rollback'){c.innerHTML=`<div style="padding:20px;background:#FEF9E7;border:1px solid #F5DCC8;border-radius:8px;margin-bottom:16px"><div style="font-weight:600;color:#B05C2A">⚠️ 回滚将把当前配置恢复到选中版本的快照</div></div><div class="field"><label>选择目标版本</label><select><option>v2.0.0</option><option>v1.0.0</option></select></div><div class="field"><label>回滚原因</label><textarea placeholder="请填写回滚原因..."></textarea></div><div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px"><button class="btn btn-secondary" onclick="switchVerTab('list')">取消</button><button class="btn btn-danger">确认回滚</button></div>`;}
+  else openDrawer('versions');
+}
+function confirmDel(id){delTarget=id;document.getElementById('delModal').classList.add('open');}
+function closeDelModal(){document.getElementById('delModal').classList.remove('open');}
+document.getElementById('confirmDelBtn').onclick=()=>{alert(`已删除 Prompt ID: ${delTarget}`);closeDelModal();};
+document.querySelectorAll('.perm-btn').forEach(btn=>{btn.title=btn.title+' (需权限: '+btn.dataset.perm+')';});
+</script>
+</body>
+</html>
