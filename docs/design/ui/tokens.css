@@ -1,0 +1,234 @@
+/* ==========================================================================
+   融创Agent平台 · 设计 Token
+   提取自 docs/ui/*.html（10 页静态原型）与 app-vue/src/styles/global.css
+   基线：docs/prd/PROJECT_SPEC_V3.md §13.4 · 详见同目录 DESIGN.md
+   生成日期：2026-12-25
+
+   用法：在页面/组件样式引入本文件后，一律用 var(--rc-*) 引用，
+   不要在组件里写死 hex —— 换肤与统一改色只改这一处。
+   ========================================================================== */
+
+:root {
+  /* ---------- 布局骨架 ---------- */
+  --rc-sidebar-w: 240px;
+  --rc-brandbar-h: 56px;
+  --rc-header-h: 60px;
+  --rc-content-pad: 28px;
+  --rc-drawer-w-agent: 520px;
+  --rc-drawer-w-model: 560px;
+  --rc-drawer-w-kb: 600px;
+  --rc-drawer-w-conversation: 640px;
+  --rc-modal-max-w: 480px;
+  --rc-control-h: 38px;
+  --rc-control-h-login: 40px;
+  --rc-icon-btn-size: 30px;
+  --rc-page-btn-size: 32px;
+  --rc-searchbox-max-w: 360px;
+  --rc-bp-cards: 1100px;   /* .grid3 → 1 列 */
+  --rc-bp-split: 1200px;   /* .section(2fr:1fr) → 1 列 */
+  --rc-bp-form: 1000px;    /* .grid2 / .section-grid → 1 列 */
+
+  /* ---------- 间距（4px 基准） ---------- */
+  --rc-space-1: 4px;
+  --rc-space-2: 8px;
+  --rc-space-3: 12px;
+  --rc-space-4: 16px;      /* 栅格列间距、章节间距 */
+  --rc-space-5: 20px;      /* 卡片内距 */
+  --rc-space-6: 24px;
+  --rc-space-7: 28px;      /* 内容区内距 */
+  --rc-space-9: 36px;      /* 登录卡内距 */
+  --rc-control-gap: 10px;  /* 工具栏控件间距（实测众数） */
+  --rc-field-gap: 16px;    /* 字段之间 */
+  --rc-label-gap: 6px;     /* label → 控件 */
+
+  /* ---------- 圆角 ---------- */
+  --rc-radius-xs: 4px;     /* 小标签、perm-tag、Token 标记 */
+  --rc-radius-sm: 6px;     /* 图标按钮、分页、暖底脚注 */
+  --rc-radius: 8px;        /* DEFAULT：按钮、输入、卡片内条目、占位块 */
+  --rc-radius-md: 10px;    /* 品牌方块、KPI 图标盒、版本条目、上传区 */
+  --rc-radius-lg: 12px;    /* 卡片、表格容器、弹窗、气泡 */
+  --rc-radius-xl: 14px;    /* 登录卡、元信息 chip */
+  --rc-radius-badge: 12px; /* 状态徽章胶囊 */
+  --rc-radius-full: 9999px;/* 头像、Vue 侧 tag */
+
+  /* ---------- 表面 / 背景 ---------- */
+  --rc-bg: #F5F6FA;                /* 雾面灰蓝：全站画布 */
+  --rc-surface: #FFFFFF;           /* 纸白：卡片、抽屉、弹窗、输入 */
+  --rc-surface-muted: #FAFBFC;     /* 云灰：表头、行 hover、只读 JSON、占位 */
+  --rc-surface-pressed: #F0F2F5;   /* 按压灰：ghost hover、AI 气泡底 */
+  --rc-border: #E8ECF1;            /* 发丝线：卡片描边、头部分隔 */
+  --rc-border-input: #D5DBE3;      /* 输入/搜索/分页描边、虚线框 */
+  --rc-border-row: #F0F2F5;        /* 表格行分隔线 */
+  --rc-mask: rgba(44, 62, 80, .45);      /* 抽屉遮罩 */
+  --rc-mask-modal: rgba(44, 62, 80, .5); /* 弹窗遮罩 */
+
+  /* ---------- 侧栏（深色外壳） ---------- */
+  --rc-nav-bg: #2C3E50;
+  --rc-nav-fg: #ECF0F1;
+  --rc-nav-item-fg: #AAB8C6;
+  --rc-nav-active-bg: #3A4D62;     /* hover 与 active 同值 */
+  --rc-nav-fg-strong: #FFFFFF;
+  --rc-nav-divider: #3A4D62;
+  --rc-nav-group-label: #6C8193;
+  --rc-nav-role-fg: #7F9AB8;
+  --rc-login-grad: linear-gradient(135deg, #2C3E50 0%, #34495E 60%, #3E5871 100%);
+  --rc-login-fg-muted: #BDC3C7;
+  --rc-login-feat-bg: rgba(255, 255, 255, .06);
+  --rc-login-feat-border: rgba(255, 255, 255, .1);
+
+  /* ---------- 主色 / 强调（暖金 → 焦糖橙） ---------- */
+  --rc-accent: #EFA47F;
+  --rc-accent-deep: #E67E22;
+  --rc-accent-grad: linear-gradient(135deg, #EFA47F, #E67E22);
+  --rc-on-accent: #FFFFFF;
+  --rc-accent-text: #B05C2A;       /* 浅暖底上的强调文字 */
+  --rc-accent-wash: #FDF2E9;       /* 暖色徽章底 */
+  --rc-accent-wash-2: #FBE8D8;     /* 验证码斜纹另一端 */
+  --rc-accent-wash-border: #F0D9C5;
+  --rc-accent-focus: rgba(239, 164, 127, .15); /* 焦点光环：0 0 0 3px */
+  --rc-accent-shadow: rgba(239, 164, 127, .18);/* 卡片 hover 投影 */
+
+  /* ---------- 次强调（冷蓝 = 系统状态） ---------- */
+  --rc-info: #3498DB;
+  --rc-info-container: #EBF5FB;
+  --rc-info-container-hover: #D6EAF8;
+
+  /* ---------- 文字层级 ---------- */
+  --rc-text: #2C3E50;         /* 正文 / 标题 */
+  --rc-text-2: #5D6D7E;       /* 表头、label、代码文字 */
+  --rc-text-3: #7F8C8D;       /* 面包屑、副标题、Tab 未选中、图标按钮 */
+  --rc-text-4: #95A5A6;       /* 次要说明、空态、占位、时间戳 */
+  --rc-text-matrix-empty: #D5DBE3; /* 矩阵「无权限」占位符 */
+
+  /* ---------- 功能状态（字色 + 低饱和底，成对使用） ---------- */
+  --rc-success: #1ABC9C;   --rc-success-bg: #E8F8F5;  /* 运行中 / 启用 / 正常 / 完成 */
+  --rc-published: #3498DB; --rc-published-bg: #EBF5FB; /* 已发布 / 进行中 / 处理中 */
+  --rc-draft: #F39C12;     --rc-draft-bg: #FEF9E7;     /* 草稿 / 待处理 / Mock 标记 */
+  --rc-danger: #E74C3C;    --rc-danger-bg: #FADBD8;    /* 删除 / 失败 / 必填星号 */
+  --rc-danger-bg-hover: #FDEDEC;
+  --rc-neutral: #7F8C8D;   --rc-neutral-bg: #F5F6FA;   /* 已停止 / 未配置 / 已吊销 */
+  --rc-note: #8A6D53;      --rc-note-bg: #FFF9F4;      /* Mock 横幅、回滚说明 */
+  --rc-note-border: #F5DCC8;
+
+  /* ---------- 排版 ---------- */
+  --rc-font: "PingFang SC", "Microsoft YaHei", sans-serif;
+  --rc-font-mono: Consolas, Menlo, monospace;
+  --rc-fs-display-lg: 32px;  /* 登录主标语（600 / lh 1.4） */
+  --rc-fs-display-md: 26px;  /* 索引页 h1 */
+  --rc-fs-headline: 20px;    /* 页标题、KPI 数值、权限计数（600） */
+  --rc-fs-title: 16px;       /* 抽屉/弹窗标题、角色卡名（600） */
+  --rc-fs-subtitle: 15px;    /* 卡片头 h3、品牌名（600） */
+  --rc-fs-section: 14px;     /* 抽屉小节标题（600） */
+  --rc-fs-body: 14px;        /* body 基准（400 / lh 1.6） */
+  --rc-fs-body-md: 13.5px;   /* 表单控件、nav、Tab、气泡（400 / lh 1.7） */
+  --rc-fs-table: 13px;       /* 表格正文、图标按钮 */
+  --rc-fs-label: 13px;       /* 字段 label（400） */
+  --rc-fs-table-head: 12px;  /* 表头（600 / nowrap） */
+  --rc-fs-caption: 12px;     /* hint、副标题、时间（lh 1.8） */
+  --rc-fs-badge: 11.5px;     /* 状态徽章（500） */
+  --rc-fs-micro: 11px;       /* 分组标签（大写 / ls .5px）、行内注 */
+  --rc-fs-perm-tag: 10.5px;  /* 权限徽章（mono，原型内联写作 10px） */
+  --rc-fs-mono: 12.5px;      /* JSON 编辑器、Trace、权限编码、Key 前缀 */
+  --rc-tracking-label-caps: .5px;
+
+  /* ---------- 阴影（克制：只有浮起的东西有影） ---------- */
+  --rc-shadow-drawer: -4px 0 24px rgba(44, 62, 80, .12);
+  --rc-shadow-login: 0 8px 30px rgba(44, 62, 80, .1);
+  --rc-shadow-modal: 0 24px 60px rgba(20, 30, 40, .3);   /* .modal 置中弹窗 */
+  --rc-shadow-toast: 0 8px 24px rgba(20, 30, 40, .25);   /* toast 消息提示 */
+  --rc-shadow-card-hover: 0 6px 18px rgba(239, 164, 127, .18);
+  --rc-shadow-btn-hover: 0 4px 14px rgba(230, 126, 34, .35);  /* .btn-primary:hover */
+  --rc-shadow-none: none;
+
+  /* ---------- 动效 ---------- */
+  --rc-ease-out-expo: cubic-bezier(.16, 1, .3, 1); /* 取自 global.css */
+  --rc-t-fast: .15s;
+  --rc-t-base: .2s;
+  --rc-t-drawer: right .3s ease;
+}
+
+/* ---------- 组件参考实现（可直接复用；对应 DESIGN.md §4） ---------- */
+
+.rc-btn {
+  height: var(--rc-control-h);
+  border: 1px solid transparent;
+  border-radius: var(--rc-radius);
+  padding: 0 20px;
+  font: 500 var(--rc-fs-body-md) var(--rc-font);
+  color: var(--rc-text);
+  background: var(--rc-surface);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.rc-btn--primary { background: var(--rc-accent-grad); color: var(--rc-on-accent); }
+.rc-btn--secondary { border-color: var(--rc-border-input); transition: border-color var(--rc-t-fast), color var(--rc-t-fast); }
+.rc-btn--secondary:hover { border-color: var(--rc-accent); color: var(--rc-accent-deep); }
+.rc-btn--ghost { color: var(--rc-text-2); background: transparent; }
+.rc-btn--ghost:hover { background: var(--rc-surface-pressed); }
+.rc-btn--danger { border-color: var(--rc-danger-bg); color: var(--rc-danger); }
+.rc-btn--danger:hover { background: var(--rc-danger-bg-hover); }
+.rc-btn[disabled], .rc-btn.is-disabled { opacity: .4; cursor: not-allowed; }
+
+.rc-card {
+  background: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-shadow-none);
+}
+
+.rc-input {
+  height: var(--rc-control-h);
+  border: 1px solid var(--rc-border-input);
+  border-radius: var(--rc-radius);
+  padding: 0 12px;
+  font-size: var(--rc-fs-body-md);
+  background: var(--rc-surface);
+  color: var(--rc-text);
+  outline: none;
+  transition: border-color var(--rc-t-fast), box-shadow var(--rc-t-fast);
+}
+.rc-input:focus {
+  border-color: var(--rc-accent);
+  box-shadow: 0 0 0 3px var(--rc-accent-focus);
+}
+
+.rc-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--rc-radius-badge);
+  font: 500 var(--rc-fs-badge) var(--rc-font);
+}
+.rc-badge--run, .rc-badge--ok    { background: var(--rc-success-bg);   color: var(--rc-success); }
+.rc-badge--pub, .rc-badge--proc  { background: var(--rc-published-bg); color: var(--rc-published); }
+.rc-badge--draft, .rc-badge--pending { background: var(--rc-draft-bg); color: var(--rc-draft); }
+.rc-badge--fail                  { background: var(--rc-danger-bg);    color: var(--rc-danger); }
+.rc-badge--stop                  { background: var(--rc-neutral-bg);   color: var(--rc-text-3); }
+
+.rc-perm-tag {
+  font: 400 var(--rc-fs-perm-tag) var(--rc-font-mono);
+  color: var(--rc-accent-text);
+  background: var(--rc-accent-wash);
+  border: 1px solid var(--rc-note-border);
+  border-radius: var(--rc-radius-xs);
+  padding: 1px 6px;
+  margin-left: 6px;
+}
+
+.rc-mock-banner {
+  background: var(--rc-note-bg);
+  border: 1px solid var(--rc-note-border);
+  color: var(--rc-note);
+  border-radius: var(--rc-radius);
+  padding: 16px 20px;
+  font-size: var(--rc-fs-body);
+  display: flex; align-items: center; gap: var(--rc-space-3);
+}
+
+/* 需要减少动效时全部收敛（取自 global.css，原型未做，实现时必须保留） */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

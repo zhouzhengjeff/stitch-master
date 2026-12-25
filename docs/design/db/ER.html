@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>融创Agent平台 · 概念数据模型（V3 基线 + V4 智能助手）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:  'Geist', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:  'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1360px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--color-muted);
+      margin: 1rem 0 0;
+      line-height: 1.5;
+    }
+    svg { width: 100%; min-width: 1320px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">ER · Conceptual Data Model · Diagram Design</p>
+    <h1>融创Agent平台 · 概念数据模型（17 表 / 7 域）</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1320 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="er-concept-title er-concept-desc">
+        <title id="er-concept-title">融创Agent平台概念数据模型</title>
+        <desc id="er-concept-desc">17 张表按 7 个业务域分列排布：RBAC、模型、知识库、Prompt、Agent、工具、V4 智能助手增量；实体间以基数关系连线，V4 会话为焦点实体。</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- ================= 关系线（先线后实体） ================= -->
+
+        <!-- users → user_roles（同列垂直） -->
+        <line x1="112" y1="160" x2="112" y2="200" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="124" y="180" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1</text>
+        <text x="124" y="196" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">M</text>
+
+        <!-- user_roles → roles（列间折线，走 40px 间隙 x=204） -->
+        <path d="M184,224 L204,224 L204,244 L224,244" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <rect x="192" y="212" width="108" height="16" fill="#f5f5f5"/>
+        <text x="196" y="223" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#4f5d75">M:N 经桥接表</text>
+
+        <!-- roles → role_permissions -->
+        <line x1="296" y1="288" x2="296" y2="328" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="308" y="312" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1</text>
+
+        <!-- role_permissions → permissions -->
+        <line x1="296" y1="376" x2="296" y2="416" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="308" y="400" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1</text>
+        <text x="308" y="412" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">M</text>
+
+        <!-- model_providers → models -->
+        <line x1="480" y1="280" x2="480" y2="344" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="492" y="308" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1</text>
+        <text x="492" y="338" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">N</text>
+        <rect x="488" y="300" width="48" height="16" fill="#f5f5f5"/>
+        <text x="492" y="312" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#4f5d75">拥有</text>
+
+        <!-- agents → models（底部绕行，避免穿越知识库列） -->
+        <path d="M960,300 L928,300 L928,470 L480,470 L480,436" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="938" y="316" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1</text>
+        <text x="488" y="462" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">N</text>
+        <rect x="640" y="444" width="124" height="16" fill="#f5f5f5"/>
+        <text x="644" y="456" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#4f5d75">绑定（可空）</text>
+
+        <!-- knowledge_bases → documents → segments -->
+        <line x1="664" y1="148" x2="664" y2="188" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="676" y="172" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1..N</text>
+        <line x1="664" y1="284" x2="664" y2="324" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="676" y="308" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1..N</text>
+
+        <!-- prompts → prompt_versions -->
+        <line x1="848" y1="128" x2="848" y2="180" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="860" y="156" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1..N</text>
+
+        <!-- agents → agent_versions -->
+        <line x1="1032" y1="308" x2="1032" y2="360" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="1044" y="336" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1..N</text>
+
+        <!-- users → conversations（V4，顶部绕行） -->
+        <path d="M184,148 L208,148 L208,164 L1216,164 L1216,472" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="1228" y="180" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1</text>
+        <text x="1228" y="468" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">N</text>
+        <rect x="1232" y="300" width="72" height="16" fill="#f5f5f5"/>
+        <text x="1236" y="312" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#4f5d75">拥有</text>
+
+        <!-- models → conversations（V4，会话级绑定） -->
+        <path d="M552,416 L604,416 L604,510 L1144,510" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="564" y="408" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1</text>
+        <text x="1132" y="502" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">N</text>
+        <rect x="800" y="496" width="96" height="16" fill="#f5f5f5"/>
+        <text x="804" y="508" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#4f5d75">会话级绑定</text>
+
+        <!-- conversations → messages（V4 级联删除） -->
+        <line x1="1216" y1="548" x2="1216" y2="592" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="1228" y="572" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">1..N</text>
+        <rect x="1044" y="560" width="116" height="16" fill="#f5f5f5"/>
+        <text x="1048" y="572" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#4f5d75">级联删除</text>
+
+        <!-- ============ V4 域分组框（画在实体之下） ============ -->
+        <rect x="1128" y="452" width="176" height="236" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="1144" y="470" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" font-weight="500" letter-spacing="0.18em" fill="#4f5d75">V4 智能助手</text>
+
+        <!-- ============ 实体：RBAC 域（A/B 列） ============ -->
+
+        <!-- users -->
+        <g>
+          <rect x="40" y="36" width="144" height="124" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="40" y="36" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="46" y="47" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="52" y="76" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">users · 用户</text>
+          <text x="52" y="96" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75"># username · email</text>
+          <text x="52" y="112" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">password · is_active</text>
+          <text x="52" y="128" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">is_superuser</text>
+          <text x="52" y="144" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">last_login · created</text>
+        </g>
+
+        <!-- user_roles（桥接） -->
+        <g>
+          <rect x="40" y="200" width="144" height="48" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="40" y="200" width="56" height="16" rx="2" fill="#4f5d75"/>
+          <text x="46" y="211" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">BRIDGE</text>
+          <text x="52" y="232" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">user_roles</text>
+          <text x="52" y="244" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">user_id+role_id (PK)</text>
+        </g>
+
+        <!-- roles -->
+        <g>
+          <rect x="224" y="200" width="144" height="88" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="224" y="200" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="230" y="211" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="236" y="240" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">roles · 角色</text>
+          <text x="236" y="258" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75"># code(UQ) · name</text>
+          <text x="236" y="274" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">description</text>
+        </g>
+
+        <!-- role_permissions（桥接） -->
+        <g>
+          <rect x="224" y="328" width="144" height="48" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="224" y="328" width="56" height="16" rx="2" fill="#4f5d75"/>
+          <text x="230" y="339" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">BRIDGE</text>
+          <text x="236" y="360" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">role_permissions</text>
+          <text x="236" y="372" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">role_id+perm_id (PK)</text>
+        </g>
+
+        <!-- permissions -->
+        <g>
+          <rect x="224" y="416" width="144" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="224" y="416" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="230" y="427" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="236" y="454" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">permissions · 权限</text>
+          <text x="236" y="472" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75"># code(UQ) 共 59</text>
+          <text x="236" y="488" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">name · description</text>
+        </g>
+
+        <!-- ============ 实体：模型域（C 列） ============ -->
+
+        <!-- model_providers -->
+        <g>
+          <rect x="408" y="200" width="144" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="408" y="200" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="414" y="211" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="420" y="240" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">model_providers</text>
+          <text x="420" y="258" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">name · type · status</text>
+          <text x="420" y="274" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">endpoint · api_key</text>
+        </g>
+
+        <!-- models -->
+        <g>
+          <rect x="408" y="344" width="144" height="92" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="408" y="344" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="414" y="355" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="420" y="384" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">models · 模型</text>
+          <text x="420" y="402" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75"># model_id(UQ)</text>
+          <text x="420" y="418" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">→ provider_id</text>
+          <text x="420" y="434" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">status · ctx_length</text>
+        </g>
+
+        <!-- ============ 实体：知识库域（D 列） ============ -->
+
+        <!-- knowledge_bases -->
+        <g>
+          <rect x="592" y="36" width="144" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="592" y="36" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="598" y="47" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="604" y="76" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">knowledge_bases</text>
+          <text x="604" y="96" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">name · status</text>
+          <text x="604" y="112" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">embed_model · chunk</text>
+          <text x="604" y="128" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">retrieval · top_k</text>
+        </g>
+
+        <!-- documents -->
+        <g>
+          <rect x="592" y="188" width="144" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="592" y="188" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="598" y="199" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="604" y="228" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">documents · 文档</text>
+          <text x="604" y="246" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">→ knowledge_base_id</text>
+          <text x="604" y="262" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">file_name · minio</text>
+          <text x="604" y="278" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">status · seg_count</text>
+        </g>
+
+        <!-- segments -->
+        <g>
+          <rect x="592" y="324" width="144" height="84" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="592" y="324" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="598" y="335" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="604" y="364" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">segments · 分段</text>
+          <text x="604" y="382" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">→ document_id</text>
+          <text x="604" y="398" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">position · content</text>
+        </g>
+
+        <!-- ============ 实体：Prompt 域（E 列） ============ -->
+
+        <!-- prompts -->
+        <g>
+          <rect x="776" y="36" width="144" height="92" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="776" y="36" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="782" y="47" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="788" y="76" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">prompts · Prompt</text>
+          <text x="788" y="96" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">name · category</text>
+          <text x="788" y="112" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">content · variables</text>
+        </g>
+
+        <!-- prompt_versions -->
+        <g>
+          <rect x="776" y="180" width="144" height="64" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="776" y="180" width="56" height="16" rx="2" fill="#4f5d75"/>
+          <text x="782" y="191" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">SNAPSHOT</text>
+          <text x="788" y="220" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">prompt_versions</text>
+          <text x="788" y="236" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">→ prompt_id · version</text>
+        </g>
+
+        <!-- ============ 实体：工具 / Agent 域（F 列） ============ -->
+
+        <!-- tools -->
+        <g>
+          <rect x="960" y="36" width="144" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="960" y="36" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="966" y="47" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="972" y="76" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">tools · 工具</text>
+          <text x="972" y="96" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">name(UQ) · type</text>
+          <text x="972" y="112" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">config · func_def</text>
+        </g>
+
+        <!-- agents -->
+        <g>
+          <rect x="960" y="184" width="144" height="124" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="960" y="184" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="966" y="195" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="972" y="224" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">agents · Agent</text>
+          <text x="972" y="244" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">name · type · status</text>
+          <text x="972" y="260" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">→ model_id（可空）</text>
+          <text x="972" y="276" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">config(JSON) · ver</text>
+          <text x="972" y="292" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">success_rate · calls</text>
+        </g>
+
+        <!-- agent_versions -->
+        <g>
+          <rect x="960" y="360" width="144" height="92" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+          <rect x="960" y="360" width="56" height="16" rx="2" fill="#4f5d75"/>
+          <text x="966" y="371" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">SNAPSHOT</text>
+          <text x="972" y="400" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">agent_versions</text>
+          <text x="972" y="418" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">→ agent_id · version</text>
+          <text x="972" y="434" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">config 快照 · current</text>
+        </g>
+
+        <!-- ============ 实体：V4 智能助手（G 列，焦点） ============ -->
+
+        <!-- conversations -->
+        <g>
+          <rect x="1144" y="472" width="156" height="76" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+          <rect x="1144" y="472" width="56" height="16" rx="2" fill="#bf4520"/>
+          <text x="1150" y="483" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="1156" y="512" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">conversations · 会话</text>
+          <text x="1156" y="528" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">→ user_id · → model_id</text>
+          <text x="1156" y="544" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">title · system_prompt</text>
+        </g>
+
+        <!-- messages -->
+        <g>
+          <rect x="1144" y="592" width="156" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+          <rect x="1144" y="592" width="56" height="16" rx="2" fill="#2d3142"/>
+          <text x="1150" y="603" font-family="'Geist Mono',ui-monospace,monospace" font-size="7" font-weight="500" letter-spacing="0.18em" fill="#f5f5f5">ENTITY</text>
+          <text x="1156" y="632" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#2d3142">messages · 消息</text>
+          <text x="1156" y="650" font-family="'Geist Mono',ui-monospace,monospace" font-size="9" fill="#4f5d75">role · content · status</text>
+        </g>
+
+        <!-- 注释（自由区，右下角） -->
+        <text x="960" y="640" font-family="'Instrument Serif','Noto Serif',serif" font-style="italic" font-size="14" fill="#2d3142">会话归属本人，</text>
+        <text x="960" y="660" font-family="'Instrument Serif','Noto Serif',serif" font-style="italic" font-size="14" fill="#2d3142">跨用户访问按 404 处理</text>
+
+        <!-- ============ 图例（底部横条） ============ -->
+        <rect x="0" y="836" width="1320" height="64" fill="#ececec"/>
+        <text x="32" y="862" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" font-weight="500" letter-spacing="0.18em" fill="#4f5d75">LEGEND</text>
+        <rect x="104" y="850" width="12" height="12" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="124" y="861" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#2d3142">实体</text>
+        <rect x="176" y="850" width="12" height="12" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="196" y="861" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#2d3142">桥接 / 版本快照</text>
+        <line x1="320" y1="856" x2="352" y2="856" stroke="#4f5d75" stroke-width="1" marker-end="url(#arrow)"/>
+        <text x="360" y="861" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#2d3142">基数关系（1..N）</text>
+        <rect x="480" y="850" width="12" height="12" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="500" y="861" font-family="'Geist','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#2d3142">V4 焦点实体</text>
+        <text x="32" y="884" font-family="'Geist Mono',ui-monospace,monospace" font-size="8" fill="#4f5d75">17 TABLES · RBAC / 模型 / 知识库 / PROMPT / AGENT / 工具 / V4 助手 · V3 基线 + V4 增量</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
