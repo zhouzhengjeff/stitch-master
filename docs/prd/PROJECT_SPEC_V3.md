@@ -1092,6 +1092,8 @@ npm run dev    # 读取 .env.local；本机执行策略禁 npm.ps1 时用 npm.cm
 
 ### 11.2 后续迭代预留：智能助手模块（仅立项说明）
 
+> **2026-12-25 命名裁定**：V4 迭代已立项的「智能助手」（`docs/prd/PROJECT_SPEC_V4.md`）是**裸模型多轮流式对话**，不是本节描述的 Agent 运行时。本节能力继续推迟，届时须另立名称（建议「Agent 对话运行时」）与独立权限命名空间，不再沿用「智能助手」。详见 `docs/adr/0001-assistant-model-chat-not-agent-runtime.md`。
+
 **一句话定义**：智能助手是平台的对话式 Agent 使用入口——用户与已发布 Agent 直接对话，运行时完成 Prompt 组装、工具调用、RAG 检索注入与流式应答。
 
 **届时拟覆盖**：Agent 运行时/对话执行引擎（LLM 调用编排）；对话 API（会话、消息、流式 SSE）与对话日志、链路 Trace；工具调用编排、知识库检索注入；智能助手自身权限点（预留命名空间 `assistant:*`，如 `assistant:chat`、`assistant:manage`）。
@@ -1139,8 +1141,11 @@ npm run dev    # 读取 .env.local；本机执行策略禁 npm.ps1 时用 npm.cm
 | 文件 | 内容 |
 |------|------|
 | `docs/prd/PROJECT_SPEC_V3.md` | **本文档**：全量说明书 + V2 授权迭代需求 |
+| `docs/prd/PROJECT_SPEC_V4.md` | V4 增量 PRD：智能助手（裸模型多轮流式对话）需求基线，以本文档为平台基线 |
 | `docs/prd/PROJECT_SPEC_V2.md` | V2 增量 PRD（历史，已被本文档吸收） |
 | `docs/PROJECT_SPEC'_V1.md` | V1 全量说明书（历史，2026-03 状态；文件名含撇号，命令行引用需加引号） |
+| `docs/GLOSSARY.md` | 领域术语表（含 V4 智能助手/会话/消息 与 Agent 对话运行时的命名裁定） |
+| `docs/adr/0001-assistant-model-chat-not-agent-runtime.md` | ADR：智能助手 = 裸模型对话而非 Agent 运行时 |
 
 ### 13.2 前端详细设计（`app/docs/`）
 
@@ -1193,6 +1198,7 @@ V2 授权迭代已拆为可执行的工程计划书（实现时按此顺序推�
 
 | 日期 | 版本 | 变更 |
 |------|------|------|
+| 2026-12-25 | V3.1（文档修订） | 新增 V4 增量 PRD `docs/prd/PROJECT_SPEC_V4.md`（智能助手 = 裸模型多轮流式对话：OpenAI SDK 后端调用 + SSE 流式 + conversations/messages 持久化 + `assistant:*` 3 个权限编码增量注册，权限编码总数 56→59）；命名裁定：§11.2 预留的 Agent 运行时与本功能解耦、继续推迟，将来另立名称（见 `docs/adr/0001-assistant-model-chat-not-agent-runtime.md`）；§13.1 索引补 V4/GLOSSARY/ADR 条目 |
 | 2026-12-20 | V3.0（文档修订） | 补齐 UI 原型 `docs/ui/v9_system.html`（用户/角色/权限三节对接真实后端的展示、56 权限编码 × admin/operator/viewer 角色-权限矩阵、API Key/审计/告警/系统设置四个 Mock 小节），同步 v1–v8 各页侧边栏「系统管理」分组为一致的 7 项链接（此前 v1 多 4 个占位项、v2–v8 仅 3 项）；一致性核查确认 76/77 路由计数、56 编码清单、§5.6 映射 73 条业务路由分组、operator 44 / viewer 12 预置映射均自洽；修正 §13.4 笔误（"原色"→"主色"，原型页数 9→索引+10 并补 index.html） |
 | 2026-12-18 | **V3.0（本文档）** | 整合 V1（全量说明书）与 V2（RBAC 授权 PRD）为自包含全量基线；核实并修正事实：路由总数 76（V2 写 75）、当前仅 2 处挂登录校验、init_data 现状 2 角色/12 旧权限/仅 admin 账号、前端 `.env.local` 已默认连真实后端（`/api/v1`）；补全 V1 缺失的 15 张 ORM 表清单、MinIO/测试目录等结构信息；V2 的授权设计（§5、§6.8）作为待实现需求保留并明确标注状态；新增 §7.2 记录 401 前后端路径缺口及两个补齐方案；经读者测试与双路审核修订：补术语（RBAC/RAG/JWT/AuthGuard/PageParams）、§9.3 start.bat 行为与编码原因、§4.7 完整配置项与硬编码清单、operator/viewer 权限精确清单与矛盾裁定（§12 第 11/12 条）、Mock 开关大小写与 API_BASE 缺 `/v1` 两个陷阱、Agent Test/Monitor 页数据来源、修正前端路由清单（`/prompts/:id/edit`、`/models/*` 四页、`*` 兜底）、§7.1 分页默认 `page_size=10`、§10 补 `python-multipart`、§6.9 恢复 V1 前端类型清单并区分 api/mock 两套、§13 扩为全仓库文档索引（含 `docs/design/plans/` 8 份计划书）、§12.1 保留 V2"实现自由度"一节 |
 | 2026-12-17 | V2.0-draft | 创建 PROJECT_SPEC_V2.md：V2 范围 = RBAC 授权补全；智能助手推迟 |
