@@ -2,6 +2,9 @@
 .idea/
 .agentbridge/
 
+# Git worktrees
+.worktrees/
+
 # OS 文件
 .DS_Store
 Thumbs.db
