@@ -182,6 +182,36 @@
 
 ---
 
+## v10 · 智能助手（V4 增量） `v10_assistant.html` → `/assistant`
+
+**基线**：`docs/prd/PROJECT_SPEC_V4.md` §七（智能助手 = 裸模型多轮流式对话，非 Agent 运行时）。
+
+**Mock 横幅置顶**（`.mock-banner`，沿用 v7/v8 样式）：文案写明当前 `VITE_USE_MOCK=true`，会话历史与流式输出为前端演示数据（逐字吐演示文案）；接真实后端后由 `GET /api/v1/assistant/models` 与 `POST /api/v1/assistant/conversations/{id}/messages`（SSE，`fetch` + `ReadableStream`，**不用 `EventSource`**）接管，并说明演示 Key 无效时应出现 `error` 事件 + `failed` 消息。
+
+**布局**：双栏 `.assistant-layout` = 左 300px 会话卡 + 右弹性聊天卡（各一张 `.rc-card`，无阴影、12px 圆角），取代常规「表格 + 工具栏」范式——本页是**对话工作台**不是列表页。
+
+| 区块 | 内容 | 样式要点 |
+|---|---|---|
+| 会话列表（左卡） | 卡头「会话」+ 主按钮「+ 新建会话」内嵌 `🔒 assistant:chat`；列表项 = 标题（首条消息前 30 字符，`ellipsis`）+ 模型 chip（冷蓝 `#EBF5FB/#3498DB` 12px 胶囊，等宽 model_id）+ 时间；active 项 `#FDF2E9` 底 + 3px 暖金左缘（页内 inset 阴影，不引入新 token）；hover 显 🗑 删除；卡脚注「显示最近 10 条 · 会话仅本人可见可改」 | 300px 宽 · 12px 圆角 · `#F0F2F5` 行线 |
+| 聊天窗（右卡） | 头部 = 会话标题 16px/600 + 模型 chip + ✏️ 重命名 30×30 图标按钮 + 右侧 11px 灰字「模型与会话绑定，会话内不可换模型；换模型请新建会话」 | 14px/20px 头内距 + 发丝线 |
+| 消息流 | 复用 §4 气泡（用户 = 暖金底白字 + 4px 右下尾角，AI = `#F0F2F5` 底 + 4px 左下尾角，头像 32px 圆：用户暖金 / AI 冷蓝，max-width 85%）；流式输出中气泡尾部带 2px 暖金闪烁光标（`@keyframes blink`）；assistant 气泡 meta 行：`↑prompt_tokens ↓completion_tokens` 等宽 11px + 状态徽章 | 16px 气泡间距 · `#95A5A6` meta |
+| 消息状态徽章 | completed = `badge-completed`（`#E8F8F5/#1ABC9C`）· streaming = 蓝「流式输出中」· partial = `badge-partial`（`#FEF9E7/#F39C12`，附「用户中断」注）· failed = `badge-failed`（`#FADBD8/#E74C3C`，气泡整体转红底白字） | 12px 圆角胶囊，语义色成对 |
+| 输入区 | 44px textarea（Enter 发送 / Shift+Enter 换行）+ 44×44 暖金渐变发送按钮；流式输出中发送禁用、出现「⏹ 停止」描边红按钮（描边红而非实心红，`.btn-danger` 变体）；停止后已生成内容保留、消息呈 `partial`；hint 行 11px `#95A5A6` | `#FAFBFC` 底 · 顶部发丝线 |
+
+**弹窗**：
+- **新建会话**（480px `.modal-box`）：模型 select*（hint：仅 `status=available` 且供应商无异常的模型；创建后不可更换）+ 会话标题（hint：留空取首条用户消息前 30 字符）+ 系统提示词（可选 textarea，hint：作为首条 system 消息）；底部 取消 + 创建（`🔒 assistant:chat`）。
+- **删除确认**（480px）：标题「确定删除该会话？」+ 后果说明「删除后将同时移除该会话的全部消息记录，该操作不可恢复。」+ 取消 + 删除（`🔒 assistant:conversation:delete`，描边红）。
+
+**权限点（3 个新编码，56→59）**：`assistant:chat`（新建会话 / 发消息 / 模型清单）、`assistant:conversation:read`（会话列表 / 详情，viewer 拥有）、`assistant:conversation:delete`（删除）。viewer 视角：菜单「智能助手」不可见（需 `assistant:chat`）；直接调 `POST /assistant/conversations` 返回 `code=403`。
+
+**侧栏增项**：「智能助手」置于「工具管理」之后、「对话日志」（日志与统计分组）之前，图标 ✨；v1–v9 各页侧栏同步插入该入口（AGENTS.md 约定），`index.html` 新增 v10 卡片 + 权限编码数 chip 56→59。
+
+**Mock 演示数据**（对应 V4 §十）：admin 5 条演示会话（`deepseek-chat`）覆盖三态样例——completed（差旅报销多轮）、failed（Key 无效，error 事件 + 错误气泡）、partial（用户中断，SQL 慢查询）、另有 2 条普通 completed；流式回复逐字吐出，交互形态与真实 SSE 一致。
+
+**设计缺口（实现时补）**：多会话并发流式输出（本页假设同时只有一个会话在输出）；消息 Markdown 渲染（原型为纯文本）；系统提示词编辑（创建时可设，会话内无编辑入口——V4 数据模型有 `system_prompt` 列但 §5.1 PATCH 只开放 `title`，保持文档一致）；`usage` 缺省（供应商未返回时 meta 行不显示 token 数）。
+
+---
+
 ## 索引页 `index.html`（无路由）
 
 展开格式 HTML（其余 9 页为紧凑格式，沿用各自格式）。`padding:48px 8%`，`h1` 26px + 38px 品牌方块。元信息 chips（`radius:14px`）：React 19 前端 · FastAPI 后端 76 条路由 · RBAC 授权迭代（V2）· 56 个权限编码。**这两个数字与说明书 §5.5/§4.2 联动，改一处须同步**（AGENTS.md 约定）。

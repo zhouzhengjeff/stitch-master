@@ -23,6 +23,7 @@
 | v7_conversations.html | /conversations | ✗ | Mock — 后端未实现 |
 | v8_analytics.html | /analytics | ✗ | Mock — 后端未实现 |
 | v9_system.html | /system | 3 张角色卡 | RBAC：用户 / 角色 / 权限矩阵 / API Key / 审计 / 告警 / 设置 |
+| v10_assistant.html | /assistant | ✗（V4 增量，viewer 无菜单） | 智能助手：会话列表（单模型绑定）+ SSE 流式对话 + Mock 模式（`assistant:*` 3 个新权限编码，56→59） |
 
 ---
 

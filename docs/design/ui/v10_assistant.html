@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>智能助手 — 融创Agent平台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#F5F6FA;color:#2C3E50;font-size:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;background:#2C3E50;color:#ECF0F1;display:flex;flex-direction:column}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid #3A4D62}
+.brand .dot{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand span{font-size:15px;font-weight:600}
+.nav{flex:1;overflow-y:auto;padding:12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:8px;color:#AAB8C6;text-decoration:none;font-size:13.5px;transition:.15s}
+.nav-item:hover,.nav-item.active{background:#3A4D62;color:#fff}
+.nav-item i{width:20px;text-align:center;font-size:16px;font-style:normal}
+.nav-group{margin-top:18px;padding-top:14px;border-top:1px solid #3A4D62}
+.nav-group label{font-size:11px;color:#6C8193;text-transform:uppercase;padding:0 14px;margin-bottom:8px;letter-spacing:.5px}
+.user-bar{padding:14px 16px;border-top:1px solid #3A4D62;display:flex;align-items:center;gap:10px}
+.user-bar .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#EFA47F,#E67E22);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.user-bar .info{flex:1;min-width:0}
+.user-bar .name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-bar .role{font-size:11px;color:#7F9AB8}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.header{height:60px;background:#fff;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.header h1{font-size:20px;font-weight:600}
+.breadcrumb{font-size:12px;color:#7F8C8D}
+.content{flex:1;padding:28px;display:flex;flex-direction:column;overflow:hidden}
+.mock-banner{background:#FFF9F4;border:1px solid #F5DCC8;border-radius:8px;padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px;color:#8A6D53;font-size:13px;flex-shrink:0}
+.mock-banner .icon{font-size:20px}
+.mock-banner code{font-family:Consolas,Menlo,monospace;font-size:12px;background:#FFF;border:1px solid #F5DCC8;border-radius:4px;padding:0 4px}
+/* ===== 双栏布局：会话列表 + 聊天窗 ===== */
+.assistant-layout{flex:1;display:flex;gap:16px;min-height:0}
+.conv-card{width:300px;flex-shrink:0;background:#fff;border:1px solid #E8ECF1;border-radius:12px;display:flex;flex-direction:column}
+.conv-head{padding:14px 16px;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.conv-head h3{font-size:15px;font-weight:600}
+.btn{height:38px;border:none;border-radius:8px;padding:0 20px;font-size:13.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff}
+.btn-primary:hover{box-shadow:0 4px 14px rgba(230,126,34,.35)}
+.btn-secondary{background:#fff;border:1px solid #D5DBE3;color:#2C3E50}
+.btn-secondary:hover{border-color:#EFA47F;color:#E67E22}
+.btn-danger{background:#fff;border:1px solid #FADBD8;color:#E74C3C}
+.btn-danger:hover{background:#FDEDEC}
+.perm-tag{font-family:Consolas,Menlo,monospace;font-size:10.5px;color:#B05C2A;background:#FDF2E9;border:1px solid #F5DCC8;border-radius:4px;padding:1px 6px}
+.btn-primary .perm-tag{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35);color:#fff}
+.conv-list{flex:1;overflow-y:auto}
+.conv-item{padding:12px 16px;border-bottom:1px solid #F0F2F5;cursor:pointer;position:relative;transition:.15s}
+.conv-item:hover{background:#FAFBFC}
+.conv-item.active{background:#FDF2E9;box-shadow:inset 3px 0 0 #EFA47F}
+.conv-item .title{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
+.conv-item .meta{display:flex;align-items:center;gap:8px;margin-top:5px}
+.conv-item .time{font-size:11px;color:#95A5A6}
+.conv-del{position:absolute;top:12px;right:10px;width:30px;height:30px;border:none;background:transparent;color:#7F8C8D;border-radius:6px;cursor:pointer;font-size:13px;display:none;align-items:center;justify-content:center}
+.conv-item:hover .conv-del{display:flex}
+.conv-del:hover{background:#FDEDEC;color:#E74C3C}
+.conv-foot{padding:10px 16px;border-top:1px solid #E8ECF1;font-size:11px;color:#95A5A6}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11.5px;font-weight:500}
+.badge-completed{background:#E8F8F5;color:#1ABC9C}
+.badge-stream{background:#EBF5FB;color:#3498DB}
+.badge-partial{background:#FEF9E7;color:#F39C12}
+.badge-failed{background:#FADBD8;color:#E74C3C}
+.model-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:12px;background:#EBF5FB;color:#3498DB;font-size:11.5px;font-weight:500}
+.model-chip code{font-family:Consolas,Menlo,monospace;font-weight:400}
+/* ===== 聊天窗 ===== */
+.chat-card{flex:1;min-width:0;background:#fff;border:1px solid #E8ECF1;border-radius:12px;display:flex;flex-direction:column}
+.chat-head{padding:14px 20px;border-bottom:1px solid #E8ECF1;display:flex;align-items:center;gap:12px}
+.chat-head h2{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bind-hint{font-size:11px;color:#95A5A6;margin-left:auto;white-space:nowrap}
+.icon-btn{width:30px;height:30px;border:none;background:transparent;color:#7F8C8D;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.icon-btn:hover{background:#F0F2F5;color:#2C3E50}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;gap:10px;max-width:85%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.msg.user .avatar{background:#EFA47F;color:#fff}
+.msg.assistant .avatar{background:#3498DB;color:#fff}
+.msg .bubble{padding:10px 14px;border-radius:12px;font-size:13.5px;line-height:1.7;word-break:break-word}
+.msg.user .bubble{background:#EFA47F;color:#fff;border-bottom-right-radius:4px}
+.msg.assistant .bubble{background:#F0F2F5;color:#2C3E50;border-bottom-left-radius:4px}
+.msg .meta{font-size:11px;color:#95A5A6;margin-top:4px;display:flex;align-items:center;gap:10px}
+.msg .meta code{font-family:Consolas,Menlo,monospace}
+.msg.failed .bubble{background:#FADBD8;color:#E74C3C}
+.cursor{display:inline-block;width:2px;height:1em;background:#EFA47F;margin-left:2px;vertical-align:text-bottom;animation:blink .8s infinite}
+@keyframes blink{50%{opacity:0}}
+.empty{text-align:center;padding:56px 20px;color:#95A5A6}
+.empty .big{font-size:40px;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.8}
+.chat-input-area{padding:16px 20px;border-top:1px solid #E8ECF1;background:#FAFBFC;flex-shrink:0}
+.chat-input-wrap{display:flex;gap:10px}
+.chat-input-wrap textarea{flex:1;height:44px;border:1px solid #D5DBE3;border-radius:8px;padding:10px 12px;font-size:13.5px;outline:none;resize:none;font-family:inherit}
+.chat-input-wrap textarea:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.chat-input-wrap textarea:disabled{background:#F0F2F5;color:#95A5A6}
+.send-btn{height:44px;width:44px;border:none;border-radius:8px;background:linear-gradient(135deg,#EFA47F,#E67E22);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.stop-btn{height:44px;padding:0 16px;border:1px solid #FADBD8;background:#fff;border-radius:8px;color:#E74C3C;font-size:13px;font-weight:500;cursor:pointer;display:none;align-items:center;gap:6px;flex-shrink:0;font-family:inherit}
+.stop-btn.show{display:flex}
+.stop-btn:hover{background:#FDEDEC}
+.input-hint{font-size:11px;color:#95A5A6;margin-top:8px}
+/* ===== 弹窗 ===== */
+.modal{position:fixed;inset:0;background:rgba(44,62,80,.5);display:none;align-items:center;justify-content:center;z-index:1001}
+.modal.open{display:flex}
+.modal-box{max-width:480px;width:calc(100% - 40px);background:#fff;border-radius:12px;padding:24px;box-shadow:0 24px 60px rgba(20,30,40,.3)}
+.modal-box h3{font-size:16px;font-weight:600;margin-bottom:16px}
+.modal-box .consequence{font-size:13px;color:#5D6D7E;line-height:1.7;background:#FFF9F4;border:1px solid #F5DCC8;border-radius:8px;padding:10px 14px;margin-bottom:16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:#5D6D7E;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;height:38px;border:1px solid #D5DBE3;border-radius:8px;padding:0 12px;font-size:13.5px;outline:none;background:#fff;font-family:inherit}
+.field textarea{height:88px;resize:vertical;padding:10px 12px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#EFA47F;box-shadow:0 0 0 3px rgba(239,164,127,.15)}
+.field .hint{font-size:11px;color:#95A5A6;margin-top:4px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="dot">融</div><span>融创Agent平台</span></div>
+    <nav class="nav">
+      <a class="nav-item" href="../ui/v1_dashboard.html"><i>📊</i><span>工作台</span></a>
+      <a class="nav-item" href="../ui/v2_agents.html"><i>🤖</i><span>Agent 管理</span></a>
+      <a class="nav-item" href="../ui/v3_models.html"><i>🧠</i><span>模型管理</span></a>
+      <a class="nav-item" href="../ui/v4_prompts.html"><i>💬</i><span>Prompt 管理</span></a>
+      <a class="nav-item" href="../ui/v5_knowledge.html"><i>📚</i><span>知识库</span></a>
+      <a class="nav-item" href="../ui/v6_tools.html"><i>🔧</i><span>工具管理</span></a>
+      <a class="nav-item active" href="v10_assistant.html"><i>✨</i><span>智能助手</span></a>
+      <div class="nav-group"><label>日志与统计</label>
+        <a class="nav-item" href="../ui/v7_conversations.html"><i>💭</i><span>对话日志</span></a>
+        <a class="nav-item" href="../ui/v8_analytics.html"><i>📈</i><span>数据统计</span></a>
+      </div>
+      <div class="nav-group"><label>系统管理</label>
+        <a class="nav-item" href="../ui/v9_system.html"><i>👥</i><span>用户管理</span></a>
+        <a class="nav-item" href="../ui/v9_system.html#roles"><i>🎭</i><span>角色管理</span></a>
+        <a class="nav-item" href="../ui/v9_system.html#perms"><i>🔐</i><span>权限管理</span></a>
+        <a class="nav-item" href="../ui/v9_system.html#api-keys"><i>🔑</i><span>API Key</span></a>
+        <a class="nav-item" href="../ui/v9_system.html#audit"><i>📋</i><span>审计日志</span></a>
+        <a class="nav-item" href="../ui/v9_system.html#alerts"><i>🚨</i><span>告警规则</span></a>
+        <a class="nav-item" href="../ui/v9_system.html#settings"><i>⚙️</i><span>系统设置</span></a>
+      </div>
+    </nav>
+    <div class="user-bar">
+      <div class="avatar">A</div>
+      <div class="info"><div class="name">admin</div><div class="role">超管 · is_superuser</div></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="header"><h1>智能助手</h1><div class="breadcrumb">首页 / 智能助手</div></header>
+    <div class="content">
+      <div class="mock-banner">
+        <span class="icon">⚠️</span>
+        <div><b>Mock 模式已启用（<code>VITE_USE_MOCK=true</code>）：</b>会话历史与流式输出为前端演示数据（逐字吐演示文案）。接真实后端后由 <code>GET /api/v1/assistant/models</code> 与 <code>POST /api/v1/assistant/conversations/{id}/messages</code>（SSE）接管。真实模式下演示 Key 无效时，应收到 <code>error</code> 事件、消息呈 failed——见第 2 个会话的失败示例。</div>
+      </div>
+
+      <div class="assistant-layout">
+        <!-- 左：会话列表 -->
+        <aside class="conv-card">
+          <div class="conv-head">
+            <h3>会话</h3>
+            <button class="btn btn-primary perm-btn" data-perm="assistant:chat" onclick="openCreate()">+ 新建会话 <span class="perm-tag">🔒 assistant:chat</span></button>
+          </div>
+          <div class="conv-list" id="convList"></div>
+          <div class="conv-foot">显示最近 10 条会话 · 会话仅本人可见可改</div>
+        </aside>
+
+        <!-- 右：聊天窗 -->
+        <section class="chat-card">
+          <div class="chat-head">
+            <h2 id="convTitle">—</h2>
+            <span class="model-chip" id="convModel"></span>
+            <button class="icon-btn" title="重命名会话" onclick="renameConv()">✏️</button>
+            <span class="bind-hint">模型与会话绑定，会话内不可换模型；换模型请新建会话</span>
+          </div>
+          <div class="chat-messages" id="messages"></div>
+          <div class="chat-input-area">
+            <div class="chat-input-wrap">
+              <textarea id="input" placeholder="输入消息，开始与模型对话…"></textarea>
+              <button class="stop-btn" id="stopBtn" onclick="stopGen()">⏹ 停止</button>
+              <button class="send-btn" id="sendBtn" title="发送" onclick="sendMessage()">➤</button>
+            </div>
+            <div class="input-hint">Enter 发送 · Shift+Enter 换行 · 流式输出中可点「停止」中断（已生成内容保留为 partial）</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新建会话弹窗 -->
+<div class="modal" id="createModal">
+  <div class="modal-box">
+    <h3>新建会话</h3>
+    <div class="field">
+      <label>选择模型 *</label>
+      <select id="modelSelect">
+        <option value="deepseek-chat">deepseek-chat（DeepSeek · available）</option>
+        <option value="glm-4-flash">glm-4-flash（智谱 · available）</option>
+        <option value="qwen-plus">qwen-plus（通义千问 · available）</option>
+      </select>
+      <div class="hint">仅列出 status=available 且供应商无异常的模型（GET /api/v1/assistant/models）；会话创建后不可更换模型</div>
+    </div>
+    <div class="field">
+      <label>会话标题</label>
+      <input id="titleInput" placeholder="留空则取首条用户消息前 30 个字符">
+    </div>
+    <div class="field">
+      <label>系统提示词（可选）</label>
+      <textarea id="systemPrompt" placeholder="作为该会话的首条 system 消息，仅影响本场对话"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeCreate()">取消</button>
+      <button class="btn btn-primary perm-btn" data-perm="assistant:chat" onclick="createConv()">创建会话 <span class="perm-tag">🔒 assistant:chat</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- 删除确认弹窗 -->
+<div class="modal" id="deleteModal">
+  <div class="modal-box">
+    <h3>确定删除该会话？</h3>
+    <div class="consequence">删除后将同时移除该会话的全部消息记录，该操作不可恢复。</div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" onclick="closeDelete()">取消</button>
+      <button class="btn btn-danger perm-btn" data-perm="assistant:conversation:delete" onclick="deleteConv()">删除 <span class="perm-tag">🔒 assistant:conversation:delete</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Mock 演示数据（对应 V4 §十：admin 预置演示会话；含 completed / partial / failed 三态样例） =====
+var conversations=[
+ {id:1,title:'差旅费用报销政策咨询',model:'deepseek-chat',time:'今天 14:20',messages:[
+   {role:'user',content:'公司出差的住宿和交通报销标准是什么？'},
+   {role:'assistant',content:'根据《融创集团差旅费用管理办法》：住宿方面，一线城市标准 600 元/晚，二线城市 450 元/晚，其他城市 350 元/晚，凭发票实报实销；交通方面，市内交通可打车（单次 100 元内），跨城差旅优先高铁二等座。所有报销需在返岗后 7 个工作日内通过 OA 提交。',status:'completed',pt:96,ct:218},
+   {role:'user',content:'高铁一等座可以报销吗？'},
+   {role:'assistant',content:'原则上按二等座标准报销。若二等座售罄、行程紧急且经部门负责人事先批准，一等座差价部分可报销，需在 OA 报销单中备注原因并附审批记录。',status:'completed',pt:64,ct:86}
+ ]},
+ {id:2,title:'供应商合同条款初审',model:'deepseek-chat',time:'昨天 17:42',messages:[
+   {role:'user',content:'帮我初审这份采购合同的违约责任条款，列出风险点。'},
+   {role:'assistant',content:'模型调用失败：上游返回 error（演示 Key 无效）。真实模式下该消息 status=failed，HTTP 仍为 200，页面以错误气泡提示。',status:'failed'}
+ ]},
+ {id:3,title:'周报文案润色',model:'deepseek-chat',time:'12-23 10:05',messages:[
+   {role:'user',content:'帮我把这段周报润色得更精炼：本周完成了知识库向量化…'},
+   {role:'assistant',content:'本周完成知识库向量化共 1,284 个分段，检索命中率提升至 91.3%；完成智能助手模块需求评审，',status:'partial',pt:71,ct:44,note:'用户中断'}
+ ]},
+ {id:4,title:'SQL 慢查询分析',model:'deepseek-chat',time:'12-22 15:31',messages:[
+   {role:'user',content:'这条查询为什么慢：SELECT * FROM messages WHERE conversation_id=123 ORDER BY created_at DESC LIMIT 20'},
+   {role:'assistant',content:'messages 表若缺少 (conversation_id, created_at) 复合索引，该查询会走全表扫描后排序。建议：1) 增加复合索引 idx_messages_conv_created；2) 避免 SELECT *，仅取需要的列；3) 分页改用 keyset（created_at < 上次值）代替 OFFSET。',status:'completed',pt:88,ct:132}
+ ]},
+ {id:5,title:'会议纪要要点归纳',model:'deepseek-chat',time:'12-20 09:12',messages:[
+   {role:'user',content:'把这段会议记录归纳成 5 条要点：……'},
+   {role:'assistant',content:'1）V4 智能助手定为裸模型多轮流式对话，不含 Agent 运行时；2）会话绑定单模型，换模型新建会话；3）前端 SSE 用 fetch + ReadableStream；4）viewer 只读，不可发起对话；5）演示数据仅预置 DeepSeek 模型。',status:'completed',pt:152,ct:126}
+ ]}
+];
+var activeId=1,pendingDeleteId=null,streaming=null;
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function getConv(id){return conversations.find(function(c){return c.id===id})}
+
+function renderConvList(){
+  var html='';
+  conversations.slice(0,10).forEach(function(c){
+    html+='<div class="conv-item'+(c.id===activeId?' active':'')+'" onclick="selectConv('+c.id+')">'
+      +'<div class="title">'+esc(c.title)+'</div>'
+      +'<div class="meta"><span class="model-chip">🧠 <code>'+c.model+'</code></span><span class="time">'+c.time+'</span></div>'
+      +'<button class="conv-del" title="删除会话" onclick="event.stopPropagation();openDelete('+c.id+')">🗑</button>'
+      +'</div>';
+  });
+  document.getElementById('convList').innerHTML=html;
+}
+
+function renderChat(){
+  var c=getConv(activeId);
+  var titleEl=document.getElementById('convTitle');
+  var modelEl=document.getElementById('convModel');
+  var box=document.getElementById('messages');
+  if(!c){titleEl.textContent='—';modelEl.innerHTML='';box.innerHTML='<div class="empty"><div class="big">✨</div><p>选择左侧会话，或点「+ 新建会话」开始对话。<br>会话标题缺省取首条用户消息前 30 个字符。</p></div>';return}
+  titleEl.textContent=c.title;
+  modelEl.innerHTML='🧠 <code>'+c.model+'</code>';
+  var html='';
+  c.messages.forEach(function(m){
+    html+='<div class="msg '+m.role+(m.status==='failed'?' failed':'')+'">'
+      +'<div class="avatar">'+(m.role==='user'?'我':'AI')+'</div>'
+      +'<div><div class="bubble">'+esc(m.content)+(m.status==='streaming'?'<span class="cursor"></span>':'')+'</div>'
+      +'<div class="meta">';
+    if(m.role==='assistant'){
+      if(m.pt!=null)html+='<code>↑'+m.pt+'</code><code>↓'+m.ct+'</code>';
+      if(m.status)html+=badgeFor(m.status);
+      if(m.note)html+='<span>'+m.note+'</span>';
+    }
+    html+='</div></div></div>';
+  });
+  box.innerHTML=html;
+  box.scrollTop=box.scrollHeight;
+}
+
+function badgeFor(st){
+  if(st==='completed')return '<span class="badge badge-completed">completed</span>';
+  if(st==='streaming')return '<span class="badge badge-stream">流式输出中</span>';
+  if(st==='partial')return '<span class="badge badge-partial">partial</span>';
+  if(st==='failed')return '<span class="badge badge-failed">failed</span>';
+  return '';
+}
+
+function selectConv(id){if(streaming)stopGen();activeId=id;renderConvList();renderChat()}
+
+// ===== 发送 & 模拟流式（Mock：逐字吐演示文案，交互形态与真实 SSE 一致） =====
+var demoReply='（Mock 演示流式输出）这是一段模拟的流式回复：真实模式下，前端用 fetch + ReadableStream 读取 SSE 的 delta 事件逐字渲染，done 事件带 usage（prompt_tokens / completion_tokens）并落库为 completed。你可以点「停止」验证 partial 状态。';
+function sendMessage(){
+  var input=document.getElementById('input');
+  var text=input.value.trim();
+  if(!text||streaming)return;
+  var c=getConv(activeId);
+  if(!c){newConversationFromInput(text);return}
+  c.messages.push({role:'user',content:text});
+  input.value='';
+  var reply={role:'assistant',content:'',status:'streaming'};
+  c.messages.push(reply);
+  renderChat();
+  var i=0;
+  document.getElementById('stopBtn').classList.add('show');
+  document.getElementById('input').disabled=true;
+  streaming=setInterval(function(){
+    if(i>=demoReply.length){finishGen(reply,'completed');return}
+    reply.content+=demoReply.charAt(i++);
+    renderChat();
+    document.getElementById('stopBtn').classList.add('show');
+    document.getElementById('input').disabled=true;
+  },40);
+}
+function stopGen(){
+  if(!streaming)return;
+  clearInterval(streaming);streaming=null;
+  var last=lastAssistantMsg();
+  if(last&&last.status==='streaming'){last.status='partial';last.note='用户中断';last.pt=64;last.ct=last.content.length}
+  finishUI();renderChat();
+}
+function finishGen(reply,st){
+  clearInterval(streaming);streaming=null;
+  reply.status=st;reply.pt=78;reply.ct=reply.content.length;
+  finishUI();renderChat();
+}
+function lastAssistantMsg(){var c=getConv(activeId);if(!c)return null;for(var i=c.messages.length-1;i>=0;i--)if(c.messages[i].role==='assistant')return c.messages[i];return null}
+function finishUI(){document.getElementById('stopBtn').classList.remove('show');document.getElementById('input').disabled=false;document.getElementById('input').focus()}
+
+// ===== 新建会话 =====
+function openCreate(){document.getElementById('createModal').classList.add('open')}
+function closeCreate(){document.getElementById('createModal').classList.remove('open')}
+function createConv(){
+  var model=document.getElementById('modelSelect').value;
+  var title=document.getElementById('titleInput').value.trim();
+  var sys=document.getElementById('systemPrompt').value.trim();
+  var id=Math.max.apply(null,conversations.map(function(c){return c.id}).concat([0]))+1;
+  conversations.unshift({id:id,title:title||'新会话',model:model,time:'刚刚',messages:sys?[{role:'assistant',content:'（系统提示词已设置，作为首条 system 消息）',status:'completed',pt:0,ct:0}]:[]});
+  closeCreate();activeId=id;renderConvList();renderChat();
+  document.getElementById('titleInput').value='';document.getElementById('systemPrompt').value='';
+}
+function newConversationFromInput(text){
+  conversations.unshift({id:Date.now(),title:text.slice(0,30),model:'deepseek-chat',time:'刚刚',messages:[]});
+  activeId=conversations[0].id;renderConvList();sendMessage();
+}
+
+// ===== 删除 / 重命名 =====
+function openDelete(id){pendingDeleteId=id;document.getElementById('deleteModal').classList.add('open')}
+function closeDelete(){pendingDeleteId=null;document.getElementById('deleteModal').classList.remove('open')}
+function deleteConv(){
+  conversations=conversations.filter(function(c){return c.id!==pendingDeleteId});
+  if(activeId===pendingDeleteId)activeId=conversations.length?conversations[0].id:null;
+  closeDelete();renderConvList();renderChat();
+}
+function renameConv(){
+  var c=getConv(activeId);if(!c)return;
+  var t=prompt('新的会话标题：',c.title);
+  if(t&&t.trim()){c.title=t.trim().slice(0,200);renderConvList();renderChat()}
+}
+
+// ===== 键盘 =====
+document.getElementById('input').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCreate();closeDelete()}});
+
+renderConvList();renderChat();
+</script>
+</body>
+</html>
